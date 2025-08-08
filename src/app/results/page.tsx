@@ -78,7 +78,16 @@ export default function ResultsPage() {
                       <TableCell className="font-medium">{response.respondentId}</TableCell>
                       {mockSurvey.questions.map(question => {
                         const answer = response.answers.find(a => a.questionId === question.id);
-                        const value = answer?.value ?? <span className="text-muted-foreground">N/A</span>;
+                        let value;
+                        if (answer) {
+                            if (question.type === 'star-rating') {
+                                value = `${answer.value} ★`;
+                            } else {
+                                value = answer.value;
+                            }
+                        } else {
+                            value = <span className="text-muted-foreground">N/A</span>;
+                        }
                         return (
                           <TableCell key={question.id}>{Array.isArray(value) ? value.join(', ') : value}</TableCell>
                         );

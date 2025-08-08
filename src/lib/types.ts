@@ -4,7 +4,9 @@ export type QuestionType =
   | 'multiple-choice' 
   | 'dropdown' 
   | 'email' 
-  | 'file-upload';
+  | 'file-upload'
+  | 'star-rating'
+  | 'smiley-rating';
 
 export interface QuestionOption {
   id: string;
@@ -29,7 +31,7 @@ export interface Survey {
 
 export interface Answer {
   questionId: string;
-  value: string | string[];
+  value: string | string[] | number;
 }
 
 export interface SurveyResponse {

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Star, Smile, Frown } from "lucide-react";
 
 import { mockSurvey } from "@/lib/mock-data";
 import type { Question, Answer } from "@/lib/types";
@@ -17,6 +17,38 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import Logo from "@/components/logo";
 import { cn } from "@/lib/utils";
+
+const StarRating = ({ value, onChange }: { value: number; onChange: (value: number) => void }) => {
+  return (
+    <div className="flex gap-2">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <Star
+          key={star}
+          className={cn(
+            "w-10 h-10 cursor-pointer transition-colors",
+            star <= value ? 'text-yellow-400 fill-yellow-400' : 'text-muted-foreground/50'
+          )}
+          onClick={() => onChange(star)}
+        />
+      ))}
+    </div>
+  );
+};
+
+const SmileyRating = ({ value, onChange }: { value: string; onChange: (value: string) => void }) => {
+    return (
+        <div className="flex gap-4">
+            <Smile 
+                className={cn("w-16 h-16 cursor-pointer transition-all", value === 'happy' ? 'text-green-500 scale-110' : 'text-muted-foreground/50 hover:text-green-400')}
+                onClick={() => onChange('happy')}
+            />
+            <Frown 
+                className={cn("w-16 h-16 cursor-pointer transition-all", value === 'sad' ? 'text-red-500 scale-110' : 'text-muted-foreground/50 hover:text-red-400')}
+                onClick={() => onChange('sad')}
+            />
+        </div>
+    );
+};
 
 const QuestionComponent = ({
   question,
@@ -60,6 +92,10 @@ const QuestionComponent = ({
           </SelectContent>
         </Select>
       );
+    case 'star-rating':
+        return <StarRating value={currentValue || 0} onChange={onAnswer} />;
+    case 'smiley-rating':
+        return <SmileyRating value={currentValue || ''} onChange={onAnswer} />;
     case 'file-upload':
         return (
           <div className="flex items-center justify-center w-full">
@@ -105,7 +141,7 @@ export default function SurveyPage() {
 
   const handleNext = () => {
     const currentValue = getCurrentValue();
-    if (currentQuestion.required && (currentValue === undefined || currentValue === '' || currentValue?.length === 0)) {
+    if (currentQuestion.required && (currentValue === undefined || currentValue === '' || currentValue === 0 || currentValue?.length === 0)) {
         toast({
             title: "This field is required",
             description: "Please provide an answer before continuing.",

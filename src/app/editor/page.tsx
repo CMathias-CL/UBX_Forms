@@ -70,6 +70,8 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
                     <SelectItem value="dropdown">Dropdown</SelectItem>
                     <SelectItem value="email">Email</SelectItem>
                     <SelectItem value="file-upload">File Upload</SelectItem>
+                    <SelectItem value="star-rating">Star Rating</SelectItem>
+                    <SelectItem value="smiley-rating">Smiley Rating</SelectItem>
                 </SelectContent>
             </Select>
         </div>

@@ -19,6 +19,18 @@ export const mockSurvey: Survey = {
       required: true,
     },
     {
+      id: 'q-star',
+      type: 'star-rating',
+      title: 'How would you rate your overall experience?',
+      required: true,
+    },
+    {
+      id: 'q-smiley',
+      type: 'smiley-rating',
+      title: 'Did our service make you smile?',
+      required: true,
+    },
+    {
       id: 'q3',
       type: 'multiple-choice',
       title: 'How would you rate our service?',
@@ -67,6 +79,8 @@ export const mockResponses: SurveyResponse[] = [
     answers: [
       { questionId: 'q1', value: 'Alice' },
       { questionId: 'q2', value: 'alice@example.com' },
+      { questionId: 'q-star', value: 5 },
+      { questionId: 'q-smiley', value: 'happy' },
       { questionId: 'q3', value: 'Excellent' },
       { questionId: 'q4', value: 'Social Media' },
       { questionId: 'q5', value: 'Everything was great!' },
@@ -79,6 +93,8 @@ export const mockResponses: SurveyResponse[] = [
     answers: [
       { questionId: 'q1', value: 'Bob' },
       { questionId: 'q2', value: 'bob@example.com' },
+      { questionId: 'q-star', value: 4 },
+      { questionId: 'q-smiley', value: 'happy' },
       { questionId: 'q3', value: 'Good' },
       { questionId: 'q4', value: 'Friend or colleague' },
       { questionId: 'q5', value: 'The user interface could be a bit faster.' },
@@ -91,6 +107,8 @@ export const mockResponses: SurveyResponse[] = [
     answers: [
       { questionId: 'q1', value: 'Charlie' },
       { questionId: 'q2', value: 'charlie@example.com' },
+      { questionId: 'q-star', value: 3 },
+      { questionId: 'q-smiley', value: 'sad' },
       { questionId: 'q3', value: 'Average' },
       { questionId: 'q4', value: 'Search Engine' },
       { questionId: 'q5', value: '' },
