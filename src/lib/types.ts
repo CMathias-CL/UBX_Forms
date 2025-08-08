@@ -1,12 +1,12 @@
-export type QuestionType = 
-  | 'short-text' 
-  | 'long-text' 
-  | 'multiple-choice' 
-  | 'dropdown' 
-  | 'email' 
+export type QuestionType =
+  | 'short-text'
+  | 'long-text'
+  | 'multiple-choice'
+  | 'dropdown'
+  | 'email'
   | 'file-upload'
   | 'star-rating'
-  | 'smiley-rating';
+  | 'satisfaction-rating';
 
 export interface QuestionOption {
   id: string;
@@ -31,7 +31,7 @@ export interface Survey {
 
 export interface Answer {
   questionId: string;
-  value: string | string[] | number;
+  value: any;
 }
 
 export interface SurveyResponse {
@@ -39,4 +39,9 @@ export interface SurveyResponse {
   respondentId: string;
   submittedAt: Date;
   answers: Answer[];
+}
+
+export interface SatisfactionValue {
+  rating: string;
+  explanation?: string;
 }

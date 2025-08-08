@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Logo from "@/components/logo";
 import Link from "next/link";
+import { SatisfactionValue } from "@/lib/types";
 
 export default function ResultsPage() {
   
@@ -18,8 +19,17 @@ export default function ResultsPage() {
       const row: (string | number)[] = [response.respondentId, response.submittedAt.toISOString()];
       mockSurvey.questions.forEach(question => {
         const answer = response.answers.find(a => a.questionId === question.id);
-        const value = answer?.value ?? "N/A";
-        row.push(Array.isArray(value) ? value.join(', ') : value);
+        let value = answer?.value ?? "N/A";
+
+        if (question.type === 'satisfaction-rating' && typeof value === 'object' && value !== null) {
+          const satisfactionValue = value as SatisfactionValue;
+          value = satisfactionValue.rating;
+          if (satisfactionValue.explanation) {
+            value += ` (${satisfactionValue.explanation})`;
+          }
+        }
+        
+        row.push(Array.isArray(value) ? value.join(', ') : String(value));
       });
       return row;
     });
@@ -82,6 +92,11 @@ export default function ResultsPage() {
                         if (answer) {
                             if (question.type === 'star-rating') {
                                 value = `${answer.value} ★`;
+                            } else if (question.type === 'satisfaction-rating' && typeof answer.value === 'object' && answer.value !== null) {
+                                const satValue = answer.value as SatisfactionValue;
+                                value = satValue.explanation 
+                                  ? `${satValue.rating} (${satValue.explanation})`
+                                  : satValue.rating;
                             } else {
                                 value = answer.value;
                             }
@@ -89,7 +104,7 @@ export default function ResultsPage() {
                             value = <span className="text-muted-foreground">N/A</span>;
                         }
                         return (
-                          <TableCell key={question.id}>{Array.isArray(value) ? value.join(', ') : value}</TableCell>
+                          <TableCell key={question.id}>{Array.isArray(value) ? value.join(', ') : String(value)}</TableCell>
                         );
                       })}
                     </TableRow>

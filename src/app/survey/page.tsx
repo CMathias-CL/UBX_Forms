@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Star, Smile, Frown } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Star, Smile, Meh, Frown, Angry } from "lucide-react";
 
 import { mockSurvey } from "@/lib/mock-data";
-import type { Question, Answer } from "@/lib/types";
+import type { Question, Answer, SatisfactionValue } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/survey/progress-bar";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,20 +35,83 @@ const StarRating = ({ value, onChange }: { value: number; onChange: (value: numb
   );
 };
 
-const SmileyRating = ({ value, onChange }: { value: string; onChange: (value: string) => void }) => {
+const satisfactionLevels = [
+    { level: 'Totally Satisfied', icon: <Smile /> },
+    { level: 'Very Satisfied', icon: <Smile /> },
+    { level: 'Neutral', icon: <Meh /> },
+    { level: 'Slightly Dissatisfied', icon: <Frown /> },
+    { level: 'Not at all Satisfied', icon: <Angry /> },
+];
+
+const SatisfactionRating = ({ value, onChange }: { value: SatisfactionValue; onChange: (value: SatisfactionValue) => void }) => {
+    const [explanation, setExplanation] = useState(value?.explanation || '');
+    
+    const handleRatingChange = (level: string) => {
+        onChange({ rating: level, explanation: level === 'Not at all Satisfied' ? explanation : undefined });
+    };
+
+    const handleExplanationChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        const newExplanation = e.target.value;
+        setExplanation(newExplanation);
+        if (value.rating === 'Not at all Satisfied') {
+            onChange({ ...value, explanation: newExplanation });
+        }
+    }
+
+    const getIconColor = (level: string) => {
+        if (value?.rating === level) {
+            switch (level) {
+                case 'Totally Satisfied':
+                case 'Very Satisfied':
+                    return 'text-green-500';
+                case 'Neutral':
+                    return 'text-yellow-500';
+                case 'Slightly Dissatisfied':
+                    return 'text-orange-500';
+                case 'Not at all Satisfied':
+                    return 'text-red-500';
+                default:
+                    return 'text-muted-foreground/50';
+            }
+        }
+        return 'text-muted-foreground/50';
+    };
+
     return (
-        <div className="flex gap-4">
-            <Smile 
-                className={cn("w-16 h-16 cursor-pointer transition-all", value === 'happy' ? 'text-green-500 scale-110' : 'text-muted-foreground/50 hover:text-green-400')}
-                onClick={() => onChange('happy')}
-            />
-            <Frown 
-                className={cn("w-16 h-16 cursor-pointer transition-all", value === 'sad' ? 'text-red-500 scale-110' : 'text-muted-foreground/50 hover:text-red-400')}
-                onClick={() => onChange('sad')}
-            />
+        <div className="flex flex-col items-center gap-6">
+            <div className="flex justify-center gap-4 md:gap-6">
+                {satisfactionLevels.map(({level, icon}) => (
+                    <div key={level} className="flex flex-col items-center gap-2 text-center">
+                        <div
+                            className={cn(
+                                "w-16 h-16 cursor-pointer transition-all hover:scale-110",
+                                getIconColor(level),
+                                value?.rating === level && 'scale-110'
+                            )}
+                            onClick={() => handleRatingChange(level)}
+                        >
+                           {icon}
+                        </div>
+                        <span className={cn("text-xs md:text-sm", value?.rating === level ? 'font-semibold' : 'text-muted-foreground')}>{level}</span>
+                    </div>
+                ))}
+            </div>
+            {value?.rating === 'Not at all Satisfied' && (
+                <div className="w-full mt-4 animate-fade-in-up">
+                    <Label htmlFor="satisfaction-explanation" className="text-sm font-medium">Care to share why? (optional)</Label>
+                    <Textarea 
+                        id="satisfaction-explanation"
+                        value={explanation}
+                        onChange={handleExplanationChange}
+                        placeholder="Your feedback helps us improve..."
+                        className="mt-2"
+                    />
+                </div>
+            )}
         </div>
     );
 };
+
 
 const QuestionComponent = ({
   question,
@@ -94,8 +157,8 @@ const QuestionComponent = ({
       );
     case 'star-rating':
         return <StarRating value={currentValue || 0} onChange={onAnswer} />;
-    case 'smiley-rating':
-        return <SmileyRating value={currentValue || ''} onChange={onAnswer} />;
+    case 'satisfaction-rating':
+        return <SatisfactionRating value={currentValue || { rating: '', explanation: ''}} onChange={onAnswer} />;
     case 'file-upload':
         return (
           <div className="flex items-center justify-center w-full">
@@ -141,14 +204,26 @@ export default function SurveyPage() {
 
   const handleNext = () => {
     const currentValue = getCurrentValue();
-    if (currentQuestion.required && (currentValue === undefined || currentValue === '' || currentValue === 0 || currentValue?.length === 0)) {
+    if (currentQuestion.required) {
+      let isInvalid = false;
+      if (currentQuestion.type === 'satisfaction-rating') {
+        if (!currentValue?.rating) {
+          isInvalid = true;
+        }
+      } else if (currentValue === undefined || currentValue === '' || currentValue === 0 || currentValue?.length === 0) {
+        isInvalid = true;
+      }
+      
+      if (isInvalid) {
         toast({
             title: "This field is required",
             description: "Please provide an answer before continuing.",
             variant: "destructive",
         });
         return;
+      }
     }
+
 
     if (currentQuestionIndex < totalQuestions - 1) {
       setIsAnimatingOut(true);

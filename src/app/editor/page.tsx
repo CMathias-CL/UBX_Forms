@@ -71,7 +71,7 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
                     <SelectItem value="email">Email</SelectItem>
                     <SelectItem value="file-upload">File Upload</SelectItem>
                     <SelectItem value="star-rating">Star Rating</SelectItem>
-                    <SelectItem value="smiley-rating">Smiley Rating</SelectItem>
+                    <SelectItem value="satisfaction-rating">Satisfaction Rating</SelectItem>
                 </SelectContent>
             </Select>
         </div>
