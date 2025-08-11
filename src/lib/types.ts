@@ -27,6 +27,8 @@ export interface Survey {
   title: string;
   description?: string;
   questions: Question[];
+  shortLink?: string;
+  uniqueResponse?: boolean;
 }
 
 export interface Answer {
