@@ -237,20 +237,17 @@ export default function SurveyPage() {
   const { toast } = useToast();
   const surveyId = params.surveyId as string;
 
-  const [survey, setSurvey] = useState<Survey | null>(null);
+  const [survey, setSurvey] = useState<Survey | null | undefined>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [isAnimatingOut, setIsAnimatingOut] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   
-  const currentQuestion = survey?.questions[currentQuestionIndex];
-  const totalQuestions = survey?.questions.length ?? 0;
-
   useEffect(() => {
     if (surveyId) {
         const allSurveys = getSurveys();
         const loadedSurvey = allSurveys.find(s => s.id === surveyId);
-        setSurvey(loadedSurvey || undefined);
+        setSurvey(loadedSurvey); // This will be Survey or undefined
 
         if (loadedSurvey?.uniqueResponse) {
             const submitted = localStorage.getItem(`submitted_${surveyId}`);
@@ -260,6 +257,9 @@ export default function SurveyPage() {
         }
     }
   }, [surveyId]);
+
+  const currentQuestion = survey?.questions[currentQuestionIndex];
+  const totalQuestions = survey?.questions.length ?? 0;
   
   const handleNext = () => {
     if (!currentQuestion) return;
