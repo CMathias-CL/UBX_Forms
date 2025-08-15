@@ -1,6 +1,4 @@
-
 // src/lib/firestore.ts
-'use server';
 
 import { db } from '@/lib/firebase';
 import { collection, doc, addDoc, getDocs, getDoc, updateDoc, deleteDoc, query, where, Timestamp } from 'firebase/firestore';
