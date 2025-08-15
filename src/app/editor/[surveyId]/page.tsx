@@ -126,7 +126,7 @@ function EditorClientView() {
 
     if (surveyToLoad) {
       setSurvey(surveyToLoad);
-      if (surveyToLoad.questions.length > 0) {
+      if (surveyToLoad.questions.length > 0 && !selectedQuestionId) {
         setSelectedQuestionId(surveyToLoad.questions[0].id);
       }
     } else {

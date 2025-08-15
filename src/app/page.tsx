@@ -26,19 +26,8 @@ function DashboardClientView() {
 
   const handleCreateNew = () => {
     const newSurveyId = `survey-${Date.now()}`;
-    const newSurvey: Survey = {
-        id: newSurveyId,
-        title: "Encuesta Sin Título",
-        description: "Una nueva encuesta lista para ser editada.",
-        questions: [],
-        uniqueResponse: true,
-    };
-    
-    const currentSurveys = getSurveys();
-    const updatedSurveys = [...currentSurveys, newSurvey];
-    saveSurveys(updatedSurveys);
-    setSurveys(updatedSurveys);
-
+    // We just navigate to the editor with a new ID.
+    // The editor page will handle the creation logic.
     router.push(`/editor/${newSurveyId}`);
   };
 
