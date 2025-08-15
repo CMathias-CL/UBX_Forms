@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Star, Smile, Meh, Frown, Angry, ThumbsUp, ThumbsDown } from "lucide-react";
 
-import { mockSurvey } from "@/lib/mock-data";
+import { mockSurveys } from "@/lib/mock-data";
 import type { Question, Answer, SatisfactionValue, YesNoValue } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/survey/progress-bar";
@@ -234,25 +234,40 @@ export default function SurveyPage() {
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
+  const surveyId = params.surveyId as string;
 
+  const [survey, setSurvey] = useState(mockSurveys.find(s => s.id === surveyId));
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [isAnimatingOut, setIsAnimatingOut] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
 
-  // In a real app, you'd fetch the survey by surveyId from your backend.
-  // We'll use the mock data for now.
-  const survey = mockSurvey; 
-  const surveyId = params.surveyId as string;
-
   useEffect(() => {
-    if (survey.uniqueResponse) {
+    const loadedSurvey = mockSurveys.find(s => s.id === surveyId)
+    setSurvey(loadedSurvey);
+    if (loadedSurvey?.uniqueResponse) {
       const submitted = localStorage.getItem(`submitted_${surveyId}`);
       if (submitted) {
         setHasSubmitted(true);
       }
     }
-  }, [surveyId, survey.uniqueResponse]);
+  }, [surveyId]);
+  
+  if (!survey) {
+     return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Survey Not Found</CardTitle>
+            <CardDescription>This survey may have been moved or deleted.</CardDescription>
+          </CardHeader>
+          <CardContent>
+             <Button onClick={() => router.push('/')}>Back to safety</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const currentQuestion = survey.questions[currentQuestionIndex];
   const totalQuestions = survey.questions.length;
@@ -279,7 +294,9 @@ export default function SurveyPage() {
         if (survey.uniqueResponse) {
           localStorage.setItem(`submitted_${surveyId}`, 'true');
         }
-        router.push('/results');
+        // In a real app, you would submit `answers` to your backend here.
+        console.log("Submitting answers for survey:", surveyId, answers);
+        router.push(`/results/${surveyId}`);
     }, 300);
   };
 
@@ -308,7 +325,6 @@ export default function SurveyPage() {
         return;
       }
     }
-
 
     if (currentQuestionIndex < totalQuestions - 1) {
       setIsAnimatingOut(true);
@@ -352,7 +368,7 @@ export default function SurveyPage() {
             <CardDescription>Thank you, but you have already completed this survey.</CardDescription>
           </CardHeader>
           <CardContent>
-             <Button onClick={() => router.push('/results')}>View Results</Button>
+             <Button onClick={() => router.push(`/results/${surveyId}`)}>View Results</Button>
           </CardContent>
         </Card>
       </div>
@@ -379,7 +395,7 @@ export default function SurveyPage() {
     <div className="relative min-h-screen flex flex-col items-center justify-center bg-background p-4 transition-all duration-300">
       <header className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center">
         <Logo />
-        <Button variant="ghost" onClick={() => router.push('/')}>Exit</Button>
+        <Button variant="ghost" onClick={() => router.push('/')}>Exit Survey</Button>
       </header>
       
       <main className="w-full max-w-2xl">

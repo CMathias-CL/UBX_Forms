@@ -44,6 +44,7 @@ export interface Answer {
 
 export interface SurveyResponse {
   id: string;
+  surveyId: string;
   respondentId: string;
   submittedAt: Date;
   answers: Answer[];

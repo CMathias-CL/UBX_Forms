@@ -1,107 +1,90 @@
+"use client";
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, CheckCircle, Edit, FileText, BarChart2 } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PlusCircle, Edit, BarChart2, Link2, Users } from "lucide-react";
 import Logo from "@/components/logo";
+import { mockSurveys, mockResponses } from "@/lib/mock-data";
 
-export default function Home() {
-  const features = [
-    {
-      icon: <Edit className="w-8 h-8 text-primary" />,
-      title: "Intuitive Form Builder",
-      description: "Easily create and customize your forms with a drag-and-drop interface.",
-    },
-    {
-      icon: <FileText className="w-8 h-8 text-primary" />,
-      title: "Multiple Question Types",
-      description: "From simple text to file uploads, we have all the question types you need.",
-    },
-    {
-      icon: <BarChart2 className="w-8 h-8 text-primary" />,
-      title: "Insightful Analytics",
-      description: "Analyze your results with our powerful reporting and export tools.",
-    },
-    {
-      icon: <CheckCircle className="w-8 h-8 text-primary" />,
-      title: "User-Friendly Experience",
-      description: "One question at a time format ensures high completion rates.",
-    },
-  ];
+export default function DashboardPage() {
+  const getResponseCount = (surveyId: string) => {
+    return mockResponses.filter(r => r.surveyId === surveyId).length;
+  };
+
+  const handleCreateNew = () => {
+    // In a real app, this would create a new survey in the database
+    // and navigate to /editor/[new_survey_id]
+    const newSurveyId = `survey-${Date.now()}`;
+    // For this mock, we can't add to mockSurveys, so we'll just go to a new editor page
+    // This will result in a 404-like experience with the current mock setup,
+    // but it demonstrates the routing. A real implementation would save the new survey.
+    window.location.href = `/editor/${newSurveyId}`;
+  };
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <header className="p-4 flex justify-between items-center">
+    <div className="flex flex-col min-h-screen bg-secondary/50">
+      <header className="p-4 flex justify-between items-center bg-background border-b">
         <Logo />
-        <nav className="flex items-center gap-4">
-          <Button variant="ghost" asChild>
-            <Link href="/editor">Editor</Link>
-          </Button>
-          <Button variant="ghost" asChild>
-            <Link href="/survey">Demo</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/results">Results</Link>
-          </Button>
-        </nav>
+        <Button onClick={handleCreateNew}>
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Create Survey
+        </Button>
       </header>
 
-      <main className="flex-grow">
-        <section className="w-full py-20 md:py-32 lg:py-40 bg-background">
-          <div className="container px-4 md:px-6 text-center">
-            <div className="max-w-3xl mx-auto">
-              <h1 className="text-4xl font-headline font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
-                Create forms that people enjoy filling out.
-              </h1>
-              <p className="mt-4 text-lg text-muted-foreground md:text-xl">
-                FormFlow helps you build beautiful, interactive surveys and forms that are a pleasure to use. Boost your response rates with a better user experience.
-              </p>
-              <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
-                <Button size="lg" asChild>
-                  <Link href="/editor">
-                    Create a Form <ArrowRight className="ml-2 h-5 w-5" />
-                  </Link>
-                </Button>
-                <Button size="lg" variant="secondary" asChild>
-                  <Link href="/survey">
-                    Take a Demo Survey
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="features" className="w-full py-16 md:py-24 bg-secondary/50">
-          <div className="container px-4 md:px-6">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-headline font-bold tracking-tighter sm:text-4xl">Why Choose FormFlow?</h2>
-              <p className="mt-3 max-w-2xl mx-auto text-muted-foreground md:text-lg">
-                We've designed every feature to be both powerful and easy to use.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-              {features.map((feature, index) => (
-                <Card key={index} className="bg-background/80 backdrop-blur-sm border shadow-sm hover:shadow-lg transition-shadow duration-300">
-                  <CardContent className="p-6 flex flex-col items-center text-center">
-                    <div className="p-4 bg-primary/10 rounded-full mb-4">
-                      {feature.icon}
-                    </div>
-                    <h3 className="text-xl font-headline font-semibold">{feature.title}</h3>
-                    <p className="mt-2 text-muted-foreground">{feature.description}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="w-full py-6 px-4 md:px-6 border-t">
-        <div className="container flex flex-col md:flex-row justify-between items-center text-center md:text-left">
-          <Logo />
-          <p className="text-sm text-muted-foreground mt-4 md:mt-0">&copy; {new Date().getFullYear()} FormFlow. All rights reserved.</p>
+      <main className="flex-grow p-4 md:p-8">
+        <div className="mb-8">
+            <h1 className="text-3xl font-headline font-bold">Dashboard</h1>
+            <p className="text-muted-foreground">Manage your surveys and view their results.</p>
         </div>
-      </footer>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {mockSurveys.map((survey) => (
+            <Card key={survey.id} className="flex flex-col">
+              <CardHeader>
+                <CardTitle className="font-headline">{survey.title}</CardTitle>
+                <CardDescription className="truncate h-10">{survey.description}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex-grow space-y-4">
+                 <div className="flex items-center text-sm text-muted-foreground">
+                    <Users className="mr-2 h-4 w-4" />
+                    <span>{getResponseCount(survey.id)} Responses</span>
+                </div>
+                 <div className="flex items-center text-sm text-muted-foreground">
+                    <Link2 className="mr-2 h-4 w-4" />
+                    <Link href={`/s/${survey.id}`} className="hover:underline text-primary" target="_blank" onClick={(e) => e.stopPropagation()}>
+                        /s/{survey.id}
+                    </Link>
+                </div>
+              </CardContent>
+              <CardContent>
+                <div className="flex justify-end gap-2">
+                    <Button variant="outline" asChild>
+                        <Link href={`/editor/${survey.id}`}>
+                            <Edit className="mr-2 h-4 w-4" />
+                            Edit
+                        </Link>
+                    </Button>
+                    <Button asChild>
+                        <Link href={`/results/${survey.id}`}>
+                           <BarChart2 className="mr-2 h-4 w-4" />
+                           Results
+                        </Link>
+                    </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+           <Card className="flex items-center justify-center border-dashed hover:border-primary hover:text-primary transition-all">
+                <CardContent className="p-6 text-center">
+                    <button onClick={handleCreateNew} className="flex flex-col items-center gap-2">
+                        <PlusCircle className="w-10 h-10" />
+                        <span className="font-semibold">Create New Survey</span>
+                    </button>
+                </CardContent>
+            </Card>
+        </div>
+      </main>
     </div>
   );
 }
