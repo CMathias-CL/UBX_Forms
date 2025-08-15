@@ -139,12 +139,12 @@ export default function EditorPage() {
     
     setSurvey(surveyToLoad);
 
-    if (surveyToLoad && surveyToLoad.questions.length > 0 && !selectedQuestionId) {
+    if (surveyToLoad.questions.length > 0 && !selectedQuestionId) {
         setSelectedQuestionId(surveyToLoad.questions[0]?.id || null);
-    } else if (surveyToLoad && surveyToLoad.questions.length === 0) {
+    } else if (surveyToLoad.questions.length === 0) {
         setSelectedQuestionId(null);
     }
-  }, [surveyId]);
+  }, [surveyId, selectedQuestionId]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
