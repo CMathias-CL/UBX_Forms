@@ -133,8 +133,10 @@ export default function EditorPage() {
     // If the surveyId from params doesn't match a mock survey, treat as new
     const loadedSurvey = mockSurveys.find(s => s.id === surveyId) || newSurveyTemplate;
     setSurvey(loadedSurvey);
-    setSelectedQuestionId(loadedSurvey.questions[0]?.id || null)
-  }, [surveyId]);
+    if (!selectedQuestionId && loadedSurvey.questions.length > 0) {
+        setSelectedQuestionId(loadedSurvey.questions[0]?.id);
+    }
+  }, [surveyId, selectedQuestionId, newSurveyTemplate]);
 
   if (!survey) {
       return (
@@ -259,9 +261,9 @@ export default function EditorPage() {
                         selectedQuestionId === q.id && "bg-secondary ring-2 ring-primary"
                     )}
                     >
-                    <CardContent className="p-3 flex items-center gap-3">
-                        <GripVertical className="h-5 w-5 text-muted-foreground" />
-                        <span className="flex-grow truncate">{index + 1}. {q.title}</span>
+                    <CardContent className="p-3 flex items-start gap-3">
+                        <GripVertical className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-1" />
+                        <span className="flex-grow break-words min-w-0">{index + 1}. {q.title}</span>
                         {q.required && <span className="text-destructive text-xs font-bold">*</span>}
                     </CardContent>
                     </Card>
