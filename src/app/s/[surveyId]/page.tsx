@@ -237,7 +237,7 @@ export default function SurveyPage() {
   const { toast } = useToast();
   const surveyId = params.surveyId as string;
 
-  const [survey, setSurvey] = useState<Survey | undefined | null>(null);
+  const [survey, setSurvey] = useState<Survey | undefined | null>(undefined);
   const [isLoading, setIsLoading] = useState(true);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -246,11 +246,6 @@ export default function SurveyPage() {
   
   useEffect(() => {
     // This effect runs once on component mount on the client side.
-    if (!surveyId) {
-        setIsLoading(false);
-        return;
-    }
-
     const allSurveys = getSurveys();
     const loadedSurvey = allSurveys.find(s => s.id === surveyId);
     setSurvey(loadedSurvey); 
@@ -371,22 +366,6 @@ export default function SurveyPage() {
       </div>
     );
   }
-
-  if (survey === undefined) {
-     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Encuesta no encontrada</CardTitle>
-            <CardDescription>Esta encuesta puede haber sido movida o eliminada.</CardDescription>
-          </CardHeader>
-          <CardContent>
-             <Button onClick={() => router.push('/')}>Volver a un lugar seguro</Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
   
   if (hasSubmitted) {
     return (
@@ -404,6 +383,22 @@ export default function SurveyPage() {
     );
   }
 
+  if (survey === undefined) {
+     return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Encuesta no encontrada</CardTitle>
+            <CardDescription>Esta encuesta puede haber sido movida o eliminada.</CardDescription>
+          </CardHeader>
+          <CardContent>
+             <Button onClick={() => router.push('/')}>Volver a un lugar seguro</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+  
   if (!survey || !currentQuestion) {
      return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
