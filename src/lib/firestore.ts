@@ -71,11 +71,9 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
  */
 export async function updateSurvey(surveyId: string, surveyData: Partial<Omit<Survey, 'id' | 'createdAt'>>): Promise<void> {
     const surveyRef = doc(db, 'surveys', surveyId);
-    const dataToUpdate = {
-        ...surveyData,
-        questions: surveyData.questions ? JSON.parse(JSON.stringify(surveyData.questions)) : [],
-    };
-    await updateDoc(surveyRef, dataToUpdate);
+    // Firestore handles object serialization, no need for JSON.parse(JSON.stringify)
+    // Just pass the plain surveyData object.
+    await updateDoc(surveyRef, surveyData);
 }
 
 
