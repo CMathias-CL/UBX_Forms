@@ -138,10 +138,10 @@ function EditorClientView() {
     
     setSurvey(surveyToLoad);
 
-    if (surveyToLoad.questions.length > 0 && !selectedQuestionId) {
+    if (surveyToLoad.questions.length > 0) {
         setSelectedQuestionId(surveyToLoad.questions[0].id);
     }
-  }, [surveyId, selectedQuestionId]);
+  }, [surveyId]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {

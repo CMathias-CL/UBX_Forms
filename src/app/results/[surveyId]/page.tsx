@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Download, ArrowLeft } from "lucide-react";
@@ -12,7 +13,7 @@ import { SatisfactionValue, YesNoValue, Survey } from "@/lib/types";
 import { useEffect, useState } from "react";
 import { getSurveys } from "@/lib/storage";
 
-export default function ResultsPage() {
+function ResultsClientView() {
   const params = useParams();
   const router = useRouter();
   const surveyId = params.surveyId as string;
@@ -170,3 +171,22 @@ export default function ResultsPage() {
     </div>
   );
 }
+
+export default function ResultsPage() {
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
+
+    if (!isClient) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
+                <h1 className="text-2xl font-bold mb-4">Cargando Resultados...</h1>
+            </div>
+        );
+    }
+    
+    return <ResultsClientView />;
+}
+
