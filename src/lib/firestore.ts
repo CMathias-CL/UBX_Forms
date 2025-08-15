@@ -1,8 +1,9 @@
 // src/lib/firestore.ts
+"use client";
 
 import { db } from '@/lib/firebase';
 import { collection, doc, addDoc, getDocs, getDoc, updateDoc, deleteDoc, query, where, Timestamp } from 'firebase/firestore';
-import type { Survey, SurveyResponse, Question } from './types';
+import type { Survey, SurveyResponse } from './types';
 
 // --- Survey Functions ---
 
@@ -70,7 +71,6 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
  */
 export async function updateSurvey(surveyId: string, surveyData: Partial<Omit<Survey, 'id' | 'createdAt'>>): Promise<void> {
     const surveyRef = doc(db, 'surveys', surveyId);
-    // Ensure questions are plain objects
     const dataToUpdate = {
         ...surveyData,
         questions: surveyData.questions ? JSON.parse(JSON.stringify(surveyData.questions)) : [],

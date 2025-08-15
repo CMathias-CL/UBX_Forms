@@ -1,7 +1,7 @@
 // src/lib/firebase.ts
-import { initializeApp, getApp, getApps } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
+import { initializeApp, getApp, getApps, type FirebaseApp } from 'firebase/app';
+import { getFirestore, type Firestore } from 'firebase/firestore';
+import { getStorage, type FirebaseStorage } from 'firebase/storage';
 
 const firebaseConfig = {
   projectId: "formflow-d26b7",
@@ -13,9 +13,23 @@ const firebaseConfig = {
   messagingSenderId: "841858662875"
 };
 
-// Initialize Firebase
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const db = getFirestore(app);
-const storage = getStorage(app);
+let app: FirebaseApp;
+let db: Firestore;
+let storage: FirebaseStorage;
+
+function initializeFirebase() {
+    if (!getApps().length) {
+        app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        storage = getStorage(app);
+    } else {
+        app = getApp();
+        db = getFirestore(app);
+        storage = getStorage(app);
+    }
+}
+
+// Call initialization
+initializeFirebase();
 
 export { app, db, storage };
