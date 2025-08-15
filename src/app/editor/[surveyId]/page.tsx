@@ -132,31 +132,16 @@ export default function EditorPage() {
             questions: [],
             uniqueResponse: true,
         };
+        // Immediately save the new survey so it can be previewed
+        const newSurveys = [...allSurveys, surveyToLoad];
+        saveSurveys(newSurveys);
     }
     setSurvey(surveyToLoad);
     if (!selectedQuestionId && surveyToLoad.questions.length > 0) {
         setSelectedQuestionId(surveyToLoad.questions[0]?.id);
     }
-  }, [surveyId]);
+  }, [surveyId, selectedQuestionId]);
 
-  if (!survey) {
-      return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
-            <h1 className="text-2xl font-bold mb-4">Encuesta No Encontrada</h1>
-            <p className="text-muted-foreground mb-8">
-                La encuesta que intentas editar no existe.
-            </p>
-            <Button asChild>
-                <Link href="/">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Volver al Panel
-                </Link>
-            </Button>
-        </div>
-    );
-  }
-
-  const selectedQuestion = survey.questions.find(q => q.id === selectedQuestionId);
 
   const updateQuestion = (updatedQuestion: Question) => {
     setSurvey(prev => prev && ({
@@ -192,12 +177,14 @@ export default function EditorPage() {
   };
 
   const generateShortLink = () => {
+    if (!survey) return;
     const newShortLink = `${window.location.origin}/s/${survey.id}`;
     setSurvey(prev => prev && ({ ...prev, shortLink: newShortLink }));
     setShareOpen(true);
   };
 
   const handleSave = () => {
+     if (!survey) return;
      const allSurveys = getSurveys();
      const surveyIndex = allSurveys.findIndex(s => s.id === survey.id);
      if (surveyIndex > -1) {
@@ -213,6 +200,16 @@ export default function EditorPage() {
      });
      router.push('/');
   };
+
+  if (!survey) {
+      return (
+        <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
+            <h1 className="text-2xl font-bold mb-4">Cargando Editor...</h1>
+        </div>
+    );
+  }
+
+  const selectedQuestion = survey.questions.find(q => q.id === selectedQuestionId);
 
   return (
     <>
