@@ -29,7 +29,6 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
 
   const handleFieldChange = (field: keyof Question, value: any) => {
     const updatedQuestion = { ...localQuestion, [field]: value };
-    // setLocalQuestion(updatedQuestion); // DO NOT DO THIS - causes race condition
     onUpdate(updatedQuestion);
   };
 
