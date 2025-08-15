@@ -231,33 +231,33 @@ const QuestionComponent = ({
   }
 };
 
-export default function SurveyPage() {
+function SurveyClientView() {
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
   const surveyId = params.surveyId as string;
 
-  const [survey, setSurvey] = useState<Survey | undefined | null>(undefined);
-  const [isLoading, setIsLoading] = useState(true);
+  const [survey, setSurvey] = useState<Survey | undefined | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [isAnimatingOut, setIsAnimatingOut] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   
   useEffect(() => {
-    // This effect runs once on component mount on the client side.
     const allSurveys = getSurveys();
     const loadedSurvey = allSurveys.find(s => s.id === surveyId);
-    setSurvey(loadedSurvey); 
-
-    if (loadedSurvey?.uniqueResponse) {
-        const submitted = localStorage.getItem(`submitted_${surveyId}`);
-        if (submitted) {
-            setHasSubmitted(true);
-        }
-    }
     
-    setIsLoading(false);
+    if (loadedSurvey) {
+      setSurvey(loadedSurvey);
+      if (loadedSurvey.uniqueResponse) {
+          const submitted = localStorage.getItem(`submitted_${surveyId}`);
+          if (submitted) {
+              setHasSubmitted(true);
+          }
+      }
+    } else {
+        setSurvey(undefined);
+    }
   }, [surveyId]);
 
   const currentQuestion = survey?.questions[currentQuestionIndex];
@@ -359,7 +359,7 @@ export default function SurveyPage() {
     }
   };
   
-  if (isLoading) {
+  if (survey === null) {
      return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         Cargando...
@@ -455,6 +455,16 @@ export default function SurveyPage() {
       </footer>
     </div>
   );
+}
+
+export default function SurveyPage() {
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
+
+    return isClient ? <SurveyClientView /> : <div className="min-h-screen flex items-center justify-center bg-background p-4">Cargando...</div>;
 }
 
     
