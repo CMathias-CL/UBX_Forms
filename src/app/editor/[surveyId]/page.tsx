@@ -122,30 +122,30 @@ export default function EditorPage() {
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  const fetchSurvey = useCallback(async () => {
-    if (!surveyId) return;
-    try {
-      const surveyData = await getSurvey(surveyId);
-      if (surveyData) {
-        setSurvey(surveyData);
-        if (surveyData.questions.length > 0) {
-          setSelectedQuestionId(surveyData.questions[0].id);
-        }
-      } else {
-        toast({ title: "Error", description: "Encuesta no encontrada.", variant: "destructive" });
-        router.push('/');
-      }
-    } catch (error) {
-      console.error("Error fetching survey:", error);
-      toast({ title: "Error", description: "No se pudo cargar la encuesta.", variant: "destructive" });
-    } finally {
-      setLoading(false);
-    }
-  }, [surveyId, router, toast]);
-
   useEffect(() => {
+    async function fetchSurvey() {
+        if (!surveyId) return;
+        setLoading(true);
+        try {
+            const surveyData = await getSurvey(surveyId);
+            if (surveyData) {
+                setSurvey(surveyData);
+                if (surveyData.questions.length > 0 && !selectedQuestionId) {
+                    setSelectedQuestionId(surveyData.questions[0].id);
+                }
+            } else {
+                toast({ title: "Error", description: "Encuesta no encontrada.", variant: "destructive" });
+                router.push('/');
+            }
+        } catch (error) {
+            console.error("Error fetching survey:", error);
+            toast({ title: "Error", description: "No se pudo cargar la encuesta.", variant: "destructive" });
+        } finally {
+            setLoading(false);
+        }
+    }
     fetchSurvey();
-  }, [fetchSurvey]);
+  }, [surveyId, router, toast]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
