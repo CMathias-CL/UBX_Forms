@@ -162,6 +162,7 @@ export default function EditorPage() {
     const newQuestion: Question = {
       id: `q-${nanoid(8)}`,
       title: 'Nueva Pregunta',
+      description: '',
       type: 'short-text',
       required: false,
     };
@@ -195,14 +196,12 @@ export default function EditorPage() {
   const handleSave = async () => {
      if (!survey) return;
      try {
-         // Create a payload with only the fields that should be updated.
-         const surveyDataToUpdate = {
+         await updateSurvey(survey.id, {
              title: survey.title,
              description: survey.description,
              questions: survey.questions,
              uniqueResponse: survey.uniqueResponse,
-         };
-         await updateSurvey(survey.id, surveyDataToUpdate);
+         });
          toast({
             title: "¡Encuesta Guardada!",
             description: "Tus cambios han sido guardados exitosamente.",
