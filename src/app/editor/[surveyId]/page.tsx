@@ -121,16 +121,16 @@ function EditorClientView() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const allSurveys = getSurveys();
-    const surveyToLoad = allSurveys.find(s => s.id === surveyId);
-    
+    let allSurveys = getSurveys();
+    let surveyToLoad = allSurveys.find(s => s.id === surveyId);
+
     if (surveyToLoad) {
-        setSurvey(surveyToLoad);
-        if (surveyToLoad.questions.length > 0 && !selectedQuestionId) {
-            setSelectedQuestionId(surveyToLoad.questions[0].id);
-        }
+      setSurvey(surveyToLoad);
+      if (surveyToLoad.questions.length > 0 && !selectedQuestionId) {
+        setSelectedQuestionId(surveyToLoad.questions[0].id);
+      }
     } else {
-        router.push('/'); // Redirect if survey not found
+      router.push('/');
     }
   }, [surveyId, router, selectedQuestionId]);
 
