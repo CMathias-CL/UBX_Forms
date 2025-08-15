@@ -29,6 +29,8 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
 
   const handleFieldChange = (field: keyof Question, value: any) => {
     const updatedQuestion = { ...localQuestion, [field]: value };
+    // Only notify the parent. The parent will update the state,
+    // and the new state will flow down through props, triggering the useEffect.
     onUpdate(updatedQuestion);
   };
 
