@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -139,9 +140,11 @@ export default function EditorPage() {
     setSurvey(surveyToLoad);
 
     if (surveyToLoad && surveyToLoad.questions.length > 0 && !selectedQuestionId) {
-        setSelectedQuestionId(surveyToLoad.questions[0]?.id);
+        setSelectedQuestionId(surveyToLoad.questions[0]?.id || null);
+    } else if (surveyToLoad && surveyToLoad.questions.length === 0) {
+        setSelectedQuestionId(null);
     }
-  }, [surveyId, selectedQuestionId]);
+  }, [surveyId]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
@@ -158,7 +161,11 @@ export default function EditorPage() {
       type: 'short-text',
       required: false,
     };
-    setSurvey(prev => prev && ({ ...prev, questions: [...prev.questions, newQuestion] }));
+    setSurvey(prev => {
+        if (!prev) return undefined;
+        const updatedSurvey = { ...prev, questions: [...prev.questions, newQuestion] };
+        return updatedSurvey;
+    });
     setSelectedQuestionId(newQuestion.id);
   };
 
