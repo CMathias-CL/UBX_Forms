@@ -237,13 +237,15 @@ export default function SurveyPage() {
   const { toast } = useToast();
   const surveyId = params.surveyId as string;
 
-  const [survey, setSurvey] = useState<Survey | null | undefined>(null); // null means loading, undefined means not found
+  const [survey, setSurvey] = useState<Survey | undefined>(undefined);
+  const [isLoading, setIsLoading] = useState(true);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [isAnimatingOut, setIsAnimatingOut] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   
   useEffect(() => {
+    // This effect runs once on component mount on the client side.
     if (surveyId) {
         const allSurveys = getSurveys();
         const loadedSurvey = allSurveys.find(s => s.id === surveyId);
@@ -256,6 +258,7 @@ export default function SurveyPage() {
             }
         }
     }
+    setIsLoading(false);
   }, [surveyId]);
 
   const currentQuestion = survey?.questions[currentQuestionIndex];
@@ -357,7 +360,7 @@ export default function SurveyPage() {
     }
   };
   
-  if (survey === null) {
+  if (isLoading) {
      return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         Cargando...
@@ -365,7 +368,7 @@ export default function SurveyPage() {
     );
   }
 
-  if (survey === undefined) {
+  if (!survey) {
      return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card>
