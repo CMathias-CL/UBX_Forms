@@ -71,8 +71,9 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
  */
 export async function updateSurvey(surveyId: string, surveyData: Partial<Omit<Survey, 'id' | 'createdAt'>>): Promise<void> {
     const surveyRef = doc(db, 'surveys', surveyId);
-    // Firestore handles object serialization, no need for JSON.parse(JSON.stringify)
-    // Just pass the plain surveyData object.
+    // Directly pass the surveyData object. Firestore handles undefined fields correctly.
+    // The previous JSON.parse(JSON.stringify(...)) was stripping out undefined fields,
+    // which caused issues when optional fields like `description` were empty.
     await updateDoc(surveyRef, surveyData);
 }
 

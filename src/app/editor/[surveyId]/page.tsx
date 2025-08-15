@@ -195,12 +195,14 @@ export default function EditorPage() {
   const handleSave = async () => {
      if (!survey) return;
      try {
-         await updateSurvey(survey.id, {
+         // Create a payload with only the fields that should be updated.
+         const surveyDataToUpdate = {
              title: survey.title,
              description: survey.description,
              questions: survey.questions,
              uniqueResponse: survey.uniqueResponse,
-         });
+         };
+         await updateSurvey(survey.id, surveyDataToUpdate);
          toast({
             title: "¡Encuesta Guardada!",
             description: "Tus cambios han sido guardados exitosamente.",
