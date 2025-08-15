@@ -1,26 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { mockSurveys } from "@/lib/mock-data";
 import { Button } from "@/components/ui/button";
+import { getSurveys } from "@/lib/storage";
 
 export default function SurveyRedirectPage() {
+    const surveys = getSurveys();
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
-            <h1 className="text-2xl font-bold mb-4">This is a demo survey directory.</h1>
+            <h1 className="text-2xl font-bold mb-4">Este es un directorio de encuestas de demostración.</h1>
             <p className="text-muted-foreground mb-8">
-                To view a survey, please use a share link from the editor or select a mock survey below.
+                Para ver una encuesta, utiliza un enlace para compartir desde el editor o selecciona una encuesta de demostración a continuación.
             </p>
             <div className="space-y-2">
-                {mockSurveys.map(survey => (
+                {surveys.map(survey => (
                      <Link key={survey.id} href={`/s/${survey.id}`} className="block text-primary hover:underline">
-                        Click here to view the "{survey.title}"
+                        Haz clic aquí para ver la "{survey.title}"
                     </Link>
                 ))}
             </div>
              <Button variant="outline" asChild className="mt-8">
                 <Link href="/">
-                    Back to Dashboard
+                    Volver al Panel
                 </Link>
             </Button>
         </div>

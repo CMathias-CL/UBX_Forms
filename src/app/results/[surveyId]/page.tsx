@@ -2,33 +2,41 @@
 
 import { Download, ArrowLeft } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { mockSurveys, mockResponses } from "@/lib/mock-data";
+import { mockResponses } from "@/lib/mock-data";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Logo from "@/components/logo";
 import Link from "next/link";
-import { SatisfactionValue, YesNoValue } from "@/lib/types";
+import { SatisfactionValue, YesNoValue, Survey } from "@/lib/types";
+import { useEffect, useState } from "react";
+import { getSurveys } from "@/lib/storage";
 
 export default function ResultsPage() {
   const params = useParams();
   const router = useRouter();
   const surveyId = params.surveyId as string;
   
-  const survey = mockSurveys.find(s => s.id === surveyId);
+  const [survey, setSurvey] = useState<Survey | undefined>();
   const responses = mockResponses.filter(r => r.surveyId === surveyId);
+
+  useEffect(() => {
+    const allSurveys = getSurveys();
+    setSurvey(allSurveys.find(s => s.id === surveyId));
+  }, [surveyId]);
+
 
   if (!survey) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
-        <h1 className="text-2xl font-bold mb-4">Survey Not Found</h1>
+        <h1 className="text-2xl font-bold mb-4">Encuesta No Encontrada</h1>
         <p className="text-muted-foreground mb-8">
-          The survey you are looking for does not exist.
+          La encuesta que buscas no existe.
         </p>
         <Button asChild>
           <Link href="/">
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Dashboard
+            Volver al Panel
           </Link>
         </Button>
       </div>
@@ -36,7 +44,7 @@ export default function ResultsPage() {
   }
 
   const handleExport = () => {
-    const headers = ["Respondent ID", "Submitted At", ...survey.questions.map(q => q.title)];
+    const headers = ["ID del Encuestado", "Fecha de Envío", ...survey.questions.map(q => q.title)];
     
     const rows = responses.map(response => {
       const row: (string | number)[] = [response.respondentId, response.submittedAt.toISOString()];
@@ -86,20 +94,20 @@ export default function ResultsPage() {
          </div>
         <nav className="flex items-center gap-2">
           <Button variant="outline" asChild>
-            <Link href={`/s/${survey.id}`} target="_blank">View Survey</Link>
+            <Link href={`/s/${survey.id}`} target="_blank">Ver Encuesta</Link>
           </Button>
           <Button onClick={handleExport} disabled={responses.length === 0}>
             <Download className="mr-2 h-4 w-4" />
-            Export CSV
+            Exportar CSV
           </Button>
         </nav>
       </header>
       <main className="p-4 md:p-8">
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl font-headline">{survey.title} - Results</CardTitle>
+            <CardTitle className="text-2xl font-headline">{survey.title} - Resultados</CardTitle>
             <CardDescription>
-              Showing {responses.length} response(s). Export the full dataset for further analysis.
+              Mostrando {responses.length} respuesta(s). Exporta el conjunto de datos completo para un análisis más detallado.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -108,7 +116,7 @@ export default function ResultsPage() {
                 <Table>
                     <TableHeader>
                     <TableRow>
-                        <TableHead className="font-bold">Respondent</TableHead>
+                        <TableHead className="font-bold">Encuestado</TableHead>
                         {survey.questions.map(q => (
                         <TableHead key={q.id}>{q.title}</TableHead>
                         ))}
@@ -152,8 +160,8 @@ export default function ResultsPage() {
                 </div>
             ) : (
                 <div className="text-center text-muted-foreground py-12">
-                    <p className="font-semibold">No responses yet.</p>
-                    <p>Share your survey link to start collecting responses.</p>
+                    <p className="font-semibold">Aún no hay respuestas.</p>
+                    <p>Comparte el enlace de tu encuesta para comenzar a recopilar respuestas.</p>
                 </div>
             )}
           </CardContent>

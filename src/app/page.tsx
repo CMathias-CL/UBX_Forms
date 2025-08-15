@@ -5,20 +5,24 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlusCircle, Edit, BarChart2, Link2, Users } from "lucide-react";
 import Logo from "@/components/logo";
-import { mockSurveys, mockResponses } from "@/lib/mock-data";
+import { mockResponses } from "@/lib/mock-data";
+import { getSurveys } from "@/lib/storage";
+import type { Survey } from "@/lib/types";
+import { useEffect, useState } from "react";
 
 export default function DashboardPage() {
+  const [surveys, setSurveys] = useState<Survey[]>([]);
+  
+  useEffect(() => {
+    setSurveys(getSurveys());
+  }, []);
+
   const getResponseCount = (surveyId: string) => {
     return mockResponses.filter(r => r.surveyId === surveyId).length;
   };
 
   const handleCreateNew = () => {
-    // In a real app, this would create a new survey in the database
-    // and navigate to /editor/[new_survey_id]
     const newSurveyId = `survey-${Date.now()}`;
-    // For this mock, we can't add to mockSurveys, so we'll just go to a new editor page
-    // This will result in a 404-like experience with the current mock setup,
-    // but it demonstrates the routing. A real implementation would save the new survey.
     window.location.href = `/editor/${newSurveyId}`;
   };
 
@@ -28,18 +32,18 @@ export default function DashboardPage() {
         <Logo />
         <Button onClick={handleCreateNew}>
           <PlusCircle className="mr-2 h-4 w-4" />
-          Create Survey
+          Crear Encuesta
         </Button>
       </header>
 
       <main className="flex-grow p-4 md:p-8">
         <div className="mb-8">
-            <h1 className="text-3xl font-headline font-bold">Dashboard</h1>
-            <p className="text-muted-foreground">Manage your surveys and view their results.</p>
+            <h1 className="text-3xl font-headline font-bold">Panel de Control</h1>
+            <p className="text-muted-foreground">Gestiona tus encuestas y visualiza sus resultados.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {mockSurveys.map((survey) => (
+          {surveys.map((survey) => (
             <Card key={survey.id} className="flex flex-col">
               <CardHeader>
                 <CardTitle className="font-headline">{survey.title}</CardTitle>
@@ -48,7 +52,7 @@ export default function DashboardPage() {
               <CardContent className="flex-grow space-y-4">
                  <div className="flex items-center text-sm text-muted-foreground">
                     <Users className="mr-2 h-4 w-4" />
-                    <span>{getResponseCount(survey.id)} Responses</span>
+                    <span>{getResponseCount(survey.id)} Respuestas</span>
                 </div>
                  <div className="flex items-center text-sm text-muted-foreground">
                     <Link2 className="mr-2 h-4 w-4" />
@@ -62,13 +66,13 @@ export default function DashboardPage() {
                     <Button variant="outline" asChild>
                         <Link href={`/editor/${survey.id}`}>
                             <Edit className="mr-2 h-4 w-4" />
-                            Edit
+                            Editar
                         </Link>
                     </Button>
                     <Button asChild>
                         <Link href={`/results/${survey.id}`}>
                            <BarChart2 className="mr-2 h-4 w-4" />
-                           Results
+                           Resultados
                         </Link>
                     </Button>
                 </div>
@@ -79,7 +83,7 @@ export default function DashboardPage() {
                 <CardContent className="p-6 text-center">
                     <button onClick={handleCreateNew} className="flex flex-col items-center gap-2">
                         <PlusCircle className="w-10 h-10" />
-                        <span className="font-semibold">Create New Survey</span>
+                        <span className="font-semibold">Crear Nueva Encuesta</span>
                     </button>
                 </CardContent>
             </Card>

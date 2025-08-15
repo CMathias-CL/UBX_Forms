@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { PlusCircle, Trash2, GripVertical, Check, Eye, Save, Share2, Link2, ArrowLeft } from "lucide-react";
-import { mockSurveys } from "@/lib/mock-data";
 import type { Question, Survey } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { ShareLinkDialog } from "@/components/survey/share-link-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useParams, useRouter } from "next/navigation";
+import { getSurveys, saveSurveys } from "@/lib/storage";
 
 const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; onUpdate: (q: Question) => void; onDelete: (id: string) => void; }) => {
   const [localQuestion, setLocalQuestion] = useState(question);
@@ -39,7 +39,7 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
   };
 
   const addOption = () => {
-    const newOption = { id: `opt-${Date.now()}`, label: `Option ${ (localQuestion.options?.length || 0) + 1 }` };
+    const newOption = { id: `opt-${Date.now()}`, label: `Opción ${ (localQuestion.options?.length || 0) + 1 }` };
     const updatedOptions = [...(localQuestion.options || []), newOption];
     handleFieldChange('options', updatedOptions);
   };
@@ -52,57 +52,57 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle>Question Properties</CardTitle>
-        <CardDescription>Edit the details of your question.</CardDescription>
+        <CardTitle>Propiedades de la Pregunta</CardTitle>
+        <CardDescription>Edita los detalles de tu pregunta.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-2">
-          <Label htmlFor="q-title">Question Title</Label>
+          <Label htmlFor="q-title">Título de la Pregunta</Label>
           <Input id="q-title" value={localQuestion.title} onChange={e => handleFieldChange('title', e.target.value)} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="q-desc">Description (optional)</Label>
+          <Label htmlFor="q-desc">Descripción (opcional)</Label>
           <Textarea id="q-desc" value={localQuestion.description} onChange={e => handleFieldChange('description', e.target.value)} />
         </div>
         <div className="space-y-2">
-            <Label htmlFor="q-type">Question Type</Label>
+            <Label htmlFor="q-type">Tipo de Pregunta</Label>
              <Select value={localQuestion.type} onValueChange={v => handleFieldChange('type', v)}>
                 <SelectTrigger id="q-type">
-                    <SelectValue placeholder="Select question type" />
+                    <SelectValue placeholder="Selecciona un tipo de pregunta" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="short-text">Short Text</SelectItem>
-                    <SelectItem value="long-text">Long Text</SelectItem>
-                    <SelectItem value="yes-no">Yes/No</SelectItem>
-                    <SelectItem value="multiple-choice">Multiple Choice</SelectItem>
-                    <SelectItem value="dropdown">Dropdown</SelectItem>
+                    <SelectItem value="short-text">Texto Corto</SelectItem>
+                    <SelectItem value="long-text">Texto Largo</SelectItem>
+                    <SelectItem value="yes-no">Sí/No</SelectItem>
+                    <SelectItem value="multiple-choice">Opción Múltiple</SelectItem>
+                    <SelectItem value="dropdown">Menú Desplegable</SelectItem>
                     <SelectItem value="email">Email</SelectItem>
-                    <SelectItem value="file-upload">File Upload</SelectItem>
-                    <SelectItem value="star-rating">Star Rating</SelectItem>
-                    <SelectItem value="satisfaction-rating">Satisfaction Rating</SelectItem>
+                    <SelectItem value="file-upload">Subir Archivo</SelectItem>
+                    <SelectItem value="star-rating">Calificación con Estrellas</SelectItem>
+                    <SelectItem value="satisfaction-rating">Calificación de Satisfacción</SelectItem>
                 </SelectContent>
             </Select>
         </div>
         
         {(localQuestion.type === 'multiple-choice' || localQuestion.type === 'dropdown') && (
             <div className="space-y-4">
-                <Label>Options</Label>
+                <Label>Opciones</Label>
                 {localQuestion.options?.map(option => (
                     <div key={option.id} className="flex items-center gap-2">
                         <Input value={option.label} onChange={(e) => handleOptionChange(option.id, e.target.value)} />
                         <Button variant="ghost" size="icon" onClick={() => removeOption(option.id)}><Trash2 className="w-4 h-4" /></Button>
                     </div>
                 ))}
-                <Button variant="outline" size="sm" onClick={addOption}>Add Option</Button>
+                <Button variant="outline" size="sm" onClick={addOption}>Agregar Opción</Button>
             </div>
         )}
 
         <div className="flex items-center justify-between pt-4 border-t">
           <div className="flex items-center space-x-2">
             <Switch id="q-required" checked={localQuestion.required} onCheckedChange={c => handleFieldChange('required', c)} />
-            <Label htmlFor="q-required">Required</Label>
+            <Label htmlFor="q-required">Obligatoria</Label>
           </div>
-          <Button variant="destructive" size="sm" onClick={() => onDelete(localQuestion.id)}>Delete Question</Button>
+          <Button variant="destructive" size="sm" onClick={() => onDelete(localQuestion.id)}>Eliminar Pregunta</Button>
         </div>
       </CardContent>
     </Card>
@@ -115,40 +115,41 @@ export default function EditorPage() {
   const router = useRouter();
   const surveyId = params.surveyId as string;
   
-  const existingSurvey = mockSurveys.find(s => s.id === surveyId);
-  const newSurveyTemplate: Survey = {
-    id: surveyId,
-    title: "Untitled Survey",
-    description: "Please fill out this survey.",
-    questions: [],
-    uniqueResponse: true,
-  };
-
-  const [survey, setSurvey] = useState<Survey | undefined>(existingSurvey || newSurveyTemplate);
-  const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(survey?.questions[0]?.id || null);
+  const [survey, setSurvey] = useState<Survey | undefined>();
+  const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [isShareOpen, setShareOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
-    // If the surveyId from params doesn't match a mock survey, treat as new
-    const loadedSurvey = mockSurveys.find(s => s.id === surveyId) || newSurveyTemplate;
-    setSurvey(loadedSurvey);
-    if (!selectedQuestionId && loadedSurvey.questions.length > 0) {
-        setSelectedQuestionId(loadedSurvey.questions[0]?.id);
+    const allSurveys = getSurveys();
+    let surveyToLoad = allSurveys.find(s => s.id === surveyId);
+
+    if (!surveyToLoad) {
+        surveyToLoad = {
+            id: surveyId,
+            title: "Encuesta Sin Título",
+            description: "Por favor, complete esta encuesta.",
+            questions: [],
+            uniqueResponse: true,
+        };
+    }
+    setSurvey(surveyToLoad);
+    if (!selectedQuestionId && surveyToLoad.questions.length > 0) {
+        setSelectedQuestionId(surveyToLoad.questions[0]?.id);
     }
   }, [surveyId]);
 
   if (!survey) {
       return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
-            <h1 className="text-2xl font-bold mb-4">Survey Not Found</h1>
+            <h1 className="text-2xl font-bold mb-4">Encuesta No Encontrada</h1>
             <p className="text-muted-foreground mb-8">
-                The survey you are trying to edit does not exist.
+                La encuesta que intentas editar no existe.
             </p>
             <Button asChild>
                 <Link href="/">
                     <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Dashboard
+                    Volver al Panel
                 </Link>
             </Button>
         </div>
@@ -167,7 +168,7 @@ export default function EditorPage() {
   const addQuestion = () => {
     const newQuestion: Question = {
       id: `q-${Date.now()}`,
-      title: 'New Question',
+      title: 'Nueva Pregunta',
       type: 'short-text',
       required: false,
     };
@@ -197,12 +198,18 @@ export default function EditorPage() {
   };
 
   const handleSave = () => {
-     // In a real app, you would save `survey` to your database using its `survey.id`.
-     // For this mock, we just log it.
-     console.log("Saving survey:", survey);
+     const allSurveys = getSurveys();
+     const surveyIndex = allSurveys.findIndex(s => s.id === survey.id);
+     if (surveyIndex > -1) {
+         allSurveys[surveyIndex] = survey;
+     } else {
+         allSurveys.push(survey);
+     }
+     saveSurveys(allSurveys);
+
      toast({
-        title: "Survey Saved!",
-        description: "Your changes have been successfully saved (mocked).",
+        title: "¡Encuesta Guardada!",
+        description: "Tus cambios han sido guardados exitosamente.",
      });
      router.push('/');
   };
@@ -233,16 +240,16 @@ export default function EditorPage() {
             <Button variant="outline" asChild>
                 <Link href={`/s/${survey.id}`} target="_blank">
                     <Eye className="mr-2 h-4 w-4" />
-                    Preview
+                    Vista Previa
                 </Link>
             </Button>
             <Button variant="secondary" onClick={generateShortLink}>
               <Share2 className="mr-2 h-4 w-4" />
-              Share
+              Compartir
             </Button>
             <Button onClick={handleSave}>
               <Save className="mr-2 h-4 w-4" />
-              Save & Close
+              Guardar y Cerrar
             </Button>
           </nav>
         </header>
@@ -250,7 +257,7 @@ export default function EditorPage() {
           {/* Left Panel: Questions List & Settings */}
           <div className="bg-background rounded-lg border p-4 flex flex-col gap-6">
             <div className="flex flex-col h-1/2">
-                <h2 className="text-lg font-headline font-semibold mb-4">Questions</h2>
+                <h2 className="text-lg font-headline font-semibold mb-4">Preguntas</h2>
                 <div className="flex-grow space-y-2 overflow-y-auto">
                 {survey.questions.map((q, index) => (
                     <Card 
@@ -271,14 +278,14 @@ export default function EditorPage() {
                 </div>
                 <Button onClick={addQuestion} className="mt-4">
                 <PlusCircle className="mr-2 h-4 w-4" />
-                Add Question
+                Agregar Pregunta
                 </Button>
             </div>
             <div className="border-t pt-6">
-                <h2 className="text-lg font-headline font-semibold mb-4">Settings</h2>
+                <h2 className="text-lg font-headline font-semibold mb-4">Configuración</h2>
                 <div className="space-y-4">
                     <div className="flex items-center justify-between p-3 rounded-md border">
-                        <Label htmlFor="unique-response">One Response Per Person</Label>
+                        <Label htmlFor="unique-response">Una respuesta por persona</Label>
                         <Switch 
                             id="unique-response" 
                             checked={survey.uniqueResponse}
@@ -286,10 +293,10 @@ export default function EditorPage() {
                         />
                     </div>
                      <div className="flex items-center justify-between p-3 rounded-md border">
-                        <Label htmlFor="short-link">Short Link</Label>
+                        <Label htmlFor="short-link">Enlace Corto</Label>
                         <Button variant="ghost" size="sm" onClick={generateShortLink}>
                            <Link2 className="mr-2 h-4 w-4"/>
-                           Generate
+                           Generar
                         </Button>
                     </div>
                 </div>
@@ -306,8 +313,8 @@ export default function EditorPage() {
                   />
               ) : (
                   <div className="text-center text-muted-foreground mt-20">
-                      <p className="font-semibold">No question selected</p>
-                      <p>Select a question from the left panel to edit, or add a new one.</p>
+                      <p className="font-semibold">Ninguna pregunta seleccionada</p>
+                      <p>Selecciona una pregunta del panel izquierdo para editar, o agrega una nueva.</p>
                   </div>
               )}
           </div>

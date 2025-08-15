@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { Check, Copy, Link as LinkIcon } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -26,15 +26,15 @@ export function ShareLinkDialog({ isOpen, setIsOpen, link }: ShareLinkDialogProp
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>Share your form</DialogTitle>
+                    <DialogTitle>Comparte tu formulario</DialogTitle>
                     <DialogDescription>
-                        Anyone with this link can view and respond to your form.
+                        Cualquier persona con este enlace puede ver y responder a tu formulario.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex items-center space-x-2">
                     <div className="grid flex-1 gap-2">
                         <Label htmlFor="link" className="sr-only">
-                            Link
+                            Enlace
                         </Label>
                         <Input
                             id="link"
@@ -48,7 +48,7 @@ export function ShareLinkDialog({ isOpen, setIsOpen, link }: ShareLinkDialogProp
                             <Check className="h-4 w-4" />
                         ) : (
                             <>
-                                <span className="sr-only">Copy</span>
+                                <span className="sr-only">Copiar</span>
                                 <Copy className="h-4 w-4" />
                             </>
                         )}

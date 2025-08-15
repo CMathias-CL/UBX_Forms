@@ -4,8 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Star, Smile, Meh, Frown, Angry, ThumbsUp, ThumbsDown } from "lucide-react";
 
-import { mockSurveys } from "@/lib/mock-data";
-import type { Question, Answer, SatisfactionValue, YesNoValue } from "@/lib/types";
+import type { Question, Answer, SatisfactionValue, YesNoValue, Survey } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/survey/progress-bar";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import Logo from "@/components/logo";
 import { cn } from "@/lib/utils";
+import { getSurveys } from "@/lib/storage";
 
 const StarRating = ({ value, onChange }: { value: number; onChange: (value: number) => void }) => {
   return (
@@ -36,24 +36,24 @@ const StarRating = ({ value, onChange }: { value: number; onChange: (value: numb
 };
 
 const satisfactionLevels = [
-    { level: 'Totally Satisfied', icon: <Smile className="w-full h-full" /> },
-    { level: 'Very Satisfied', icon: <Smile className="w-full h-full" /> },
+    { level: 'Totalmente Satisfecho', icon: <Smile className="w-full h-full" /> },
+    { level: 'Muy Satisfecho', icon: <Smile className="w-full h-full" /> },
     { level: 'Neutral', icon: <Meh className="w-full h-full" /> },
-    { level: 'Slightly Dissatisfied', icon: <Frown className="w-full h-full" /> },
-    { level: 'Not at all Satisfied', icon: <Angry className="w-full h-full" /> },
+    { level: 'Poco Satisfecho', icon: <Frown className="w-full h-full" /> },
+    { level: 'Nada Satisfecho', icon: <Angry className="w-full h-full" /> },
 ];
 
 const SatisfactionRating = ({ value, onChange }: { value: SatisfactionValue; onChange: (value: SatisfactionValue) => void }) => {
     const [explanation, setExplanation] = useState(value?.explanation || '');
     
     const handleRatingChange = (level: string) => {
-        onChange({ rating: level, explanation: level === 'Not at all Satisfied' ? explanation : undefined });
+        onChange({ rating: level, explanation: level === 'Nada Satisfecho' ? explanation : undefined });
     };
 
     const handleExplanationChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         const newExplanation = e.target.value;
         setExplanation(newExplanation);
-        if (value.rating === 'Not at all Satisfied') {
+        if (value.rating === 'Nada Satisfecho') {
             onChange({ ...value, explanation: newExplanation });
         }
     }
@@ -61,14 +61,14 @@ const SatisfactionRating = ({ value, onChange }: { value: SatisfactionValue; onC
     const getIconColor = (level: string) => {
         if (value?.rating === level) {
             switch (level) {
-                case 'Totally Satisfied':
-                case 'Very Satisfied':
+                case 'Totalmente Satisfecho':
+                case 'Muy Satisfecho':
                     return 'text-green-500';
                 case 'Neutral':
                     return 'text-yellow-500';
-                case 'Slightly Dissatisfied':
+                case 'Poco Satisfecho':
                     return 'text-orange-500';
-                case 'Not at all Satisfied':
+                case 'Nada Satisfecho':
                     return 'text-red-500';
                 default:
                     return 'text-muted-foreground/50';
@@ -96,14 +96,14 @@ const SatisfactionRating = ({ value, onChange }: { value: SatisfactionValue; onC
                     </div>
                 ))}
             </div>
-            {value?.rating === 'Not at all Satisfied' && (
+            {value?.rating === 'Nada Satisfecho' && (
                 <div className="w-full mt-4 animate-fade-in-up">
-                    <Label htmlFor="satisfaction-explanation" className="text-sm font-medium">Care to share why? (optional)</Label>
+                    <Label htmlFor="satisfaction-explanation" className="text-sm font-medium">¿Te gustaría contarnos por qué? (opcional)</Label>
                     <Textarea 
                         id="satisfaction-explanation"
                         value={explanation}
                         onChange={handleExplanationChange}
-                        placeholder="Your feedback helps us improve..."
+                        placeholder="Tus comentarios nos ayudan a mejorar..."
                         className="mt-2"
                     />
                 </div>
@@ -115,7 +115,7 @@ const SatisfactionRating = ({ value, onChange }: { value: SatisfactionValue; onC
 const YesNoQuestion = ({ value, onChange }: { value: YesNoValue; onChange: (value: YesNoValue) => void }) => {
     const [comment, setComment] = useState(value?.comment || '');
 
-    const handleAnswerChange = (answer: 'Yes' | 'No') => {
+    const handleAnswerChange = (answer: 'Sí' | 'No') => {
         onChange({ answer, comment: answer === 'No' ? comment : undefined });
     };
 
@@ -131,12 +131,12 @@ const YesNoQuestion = ({ value, onChange }: { value: YesNoValue; onChange: (valu
         <div className="flex flex-col items-center gap-6">
             <div className="flex justify-center gap-4 md:gap-8">
                 <Button 
-                    variant={value?.answer === 'Yes' ? 'default' : 'outline'}
+                    variant={value?.answer === 'Sí' ? 'default' : 'outline'}
                     className="h-24 w-24 md:h-32 md:w-32 flex flex-col gap-2"
-                    onClick={() => handleAnswerChange('Yes')}
+                    onClick={() => handleAnswerChange('Sí')}
                 >
                     <ThumbsUp className="w-10 h-10" />
-                    <span className="text-lg">Yes</span>
+                    <span className="text-lg">Sí</span>
                 </Button>
                 <Button 
                     variant={value?.answer === 'No' ? 'destructive' : 'outline'}
@@ -149,12 +149,12 @@ const YesNoQuestion = ({ value, onChange }: { value: YesNoValue; onChange: (valu
             </div>
             {value?.answer === 'No' && (
                 <div className="w-full mt-4 animate-fade-in-up">
-                    <Label htmlFor="yes-no-comment" className="text-sm font-medium">Care to share why? (optional)</Label>
+                    <Label htmlFor="yes-no-comment" className="text-sm font-medium">¿Te gustaría contarnos por qué? (opcional)</Label>
                     <Textarea 
                         id="yes-no-comment"
                         value={comment}
                         onChange={handleCommentChange}
-                        placeholder="Your feedback helps us improve..."
+                        placeholder="Tus comentarios nos ayudan a mejorar..."
                         className="mt-2"
                     />
                 </div>
@@ -175,11 +175,11 @@ const QuestionComponent = ({
 }) => {
   switch (question.type) {
     case 'short-text':
-      return <Input value={currentValue || ''} onChange={(e) => onAnswer(e.target.value)} placeholder="Type your answer here..." autoFocus />;
+      return <Input value={currentValue || ''} onChange={(e) => onAnswer(e.target.value)} placeholder="Escribe tu respuesta aquí..." autoFocus />;
     case 'long-text':
-      return <Textarea value={currentValue || ''} onChange={(e) => onAnswer(e.target.value)} placeholder="Type your answer here..." className="min-h-[120px]" />;
+      return <Textarea value={currentValue || ''} onChange={(e) => onAnswer(e.target.value)} placeholder="Escribe tu respuesta aquí..." className="min-h-[120px]" />;
     case 'email':
-      return <Input type="email" value={currentValue || ''} onChange={(e) => onAnswer(e.target.value)} placeholder="name@example.com" />;
+      return <Input type="email" value={currentValue || ''} onChange={(e) => onAnswer(e.target.value)} placeholder="nombre@ejemplo.com" />;
     case 'multiple-choice':
       return (
         <RadioGroup value={currentValue} onValueChange={onAnswer} className="gap-4">
@@ -195,7 +195,7 @@ const QuestionComponent = ({
       return (
         <Select value={currentValue} onValueChange={onAnswer}>
           <SelectTrigger className="w-full text-lg h-14">
-            <SelectValue placeholder="Select an option" />
+            <SelectValue placeholder="Selecciona una opción" />
           </SelectTrigger>
           <SelectContent>
             {question.options?.map((option) => (
@@ -218,15 +218,15 @@ const QuestionComponent = ({
             <Label htmlFor="file-upload" className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer bg-secondary hover:bg-muted">
                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
                     <svg className="w-8 h-8 mb-4 text-muted-foreground" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 16"><path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"/></svg>
-                    <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
-                    <p className="text-xs text-muted-foreground">SVG, PNG, JPG or GIF (MAX. 800x400px)</p>
+                    <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Haz clic para subir</span> o arrastra y suelta</p>
+                    <p className="text-xs text-muted-foreground">SVG, PNG, JPG o GIF (MAX. 800x400px)</p>
                 </div>
                 <Input id="file-upload" type="file" className="hidden" />
             </Label>
         </div> 
         );
     default:
-      return <p>Unsupported question type</p>;
+      return <p>Tipo de pregunta no soportado</p>;
   }
 };
 
@@ -236,14 +236,15 @@ export default function SurveyPage() {
   const { toast } = useToast();
   const surveyId = params.surveyId as string;
 
-  const [survey, setSurvey] = useState(mockSurveys.find(s => s.id === surveyId));
+  const [survey, setSurvey] = useState<Survey | undefined>();
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [isAnimatingOut, setIsAnimatingOut] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
 
   useEffect(() => {
-    const loadedSurvey = mockSurveys.find(s => s.id === surveyId)
+    const allSurveys = getSurveys();
+    const loadedSurvey = allSurveys.find(s => s.id === surveyId)
     setSurvey(loadedSurvey);
     if (loadedSurvey?.uniqueResponse) {
       const submitted = localStorage.getItem(`submitted_${surveyId}`);
@@ -258,11 +259,11 @@ export default function SurveyPage() {
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card>
           <CardHeader>
-            <CardTitle>Survey Not Found</CardTitle>
-            <CardDescription>This survey may have been moved or deleted.</CardDescription>
+            <CardTitle>Encuesta no encontrada</CardTitle>
+            <CardDescription>Esta encuesta puede haber sido movida o eliminada.</CardDescription>
           </CardHeader>
           <CardContent>
-             <Button onClick={() => router.push('/')}>Back to safety</Button>
+             <Button onClick={() => router.push('/')}>Volver a un lugar seguro</Button>
           </CardContent>
         </Card>
       </div>
@@ -288,14 +289,14 @@ export default function SurveyPage() {
   };
 
   const finishSurvey = () => {
-    // Finish survey
     setIsAnimatingOut(true);
     setTimeout(() => {
         if (survey.uniqueResponse) {
           localStorage.setItem(`submitted_${surveyId}`, 'true');
         }
-        // In a real app, you would submit `answers` to your backend here.
-        console.log("Submitting answers for survey:", surveyId, answers);
+        console.log("Enviando respuestas para la encuesta:", surveyId, answers);
+        // Aquí se guardarían las respuestas en el backend.
+        // Por ahora, redirigimos a los resultados.
         router.push(`/results/${surveyId}`);
     }, 300);
   };
@@ -318,8 +319,8 @@ export default function SurveyPage() {
       
       if (isInvalid) {
         toast({
-            title: "This field is required",
-            description: "Please provide an answer before continuing.",
+            title: "Este campo es obligatorio",
+            description: "Por favor, proporciona una respuesta antes de continuar.",
             variant: "destructive",
         });
         return;
@@ -357,18 +358,18 @@ export default function SurveyPage() {
     };
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [handleNext]);
+  }, [currentQuestion, answers]);
 
   if (hasSubmitted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card>
           <CardHeader>
-            <CardTitle>Response Already Submitted</CardTitle>
-            <CardDescription>Thank you, but you have already completed this survey.</CardDescription>
+            <CardTitle>Respuesta ya enviada</CardTitle>
+            <CardDescription>Gracias, pero ya has completado esta encuesta.</CardDescription>
           </CardHeader>
           <CardContent>
-             <Button onClick={() => router.push(`/results/${surveyId}`)}>View Results</Button>
+             <Button onClick={() => router.push(`/results/${surveyId}`)}>Ver Resultados</Button>
           </CardContent>
         </Card>
       </div>
@@ -380,11 +381,11 @@ export default function SurveyPage() {
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card>
           <CardHeader>
-            <CardTitle>Survey Complete!</CardTitle>
-            <CardDescription>Thank you for your feedback.</CardDescription>
+            <CardTitle>¡Encuesta Completa!</CardTitle>
+            <CardDescription>Gracias por tus comentarios.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p>You will be redirected to the results page.</p>
+            <p>Serás redirigido a la página de resultados.</p>
           </CardContent>
         </Card>
       </div>
@@ -395,13 +396,13 @@ export default function SurveyPage() {
     <div className="relative min-h-screen flex flex-col items-center justify-center bg-background p-4 transition-all duration-300">
       <header className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center">
         <Logo />
-        <Button variant="ghost" onClick={() => router.push('/')}>Exit Survey</Button>
+        <Button variant="ghost" onClick={() => router.push('/')}>Salir de la Encuesta</Button>
       </header>
       
       <main className="w-full max-w-2xl">
         <div key={currentQuestionIndex} className={cn("transition-all duration-300", isAnimatingOut ? 'animate-fade-out-up' : 'animate-fade-in-up')}>
           <p className="text-primary font-semibold flex items-center gap-2 mb-2">
-            Question {currentQuestionIndex + 1}
+            Pregunta {currentQuestionIndex + 1}
             <ArrowRight className="h-4 w-4" />
           </p>
           <h1 className="text-3xl md:text-4xl font-headline font-bold mb-4">{currentQuestion.title}</h1>
@@ -413,10 +414,10 @@ export default function SurveyPage() {
 
           <div className="mt-8 flex items-center justify-between">
             <Button size="lg" onClick={handleNext}>
-              {currentQuestionIndex === totalQuestions - 1 ? "Finish" : "OK"}
+              {currentQuestionIndex === totalQuestions - 1 ? "Finalizar" : "OK"}
               <Check className="ml-2 h-5 w-5" />
             </Button>
-            <span className="text-sm text-muted-foreground">Press <strong>Enter ↵</strong></span>
+            <span className="text-sm text-muted-foreground">Presiona <strong>Enter ↵</strong></span>
           </div>
         </div>
       </main>
