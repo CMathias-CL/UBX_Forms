@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -10,7 +11,7 @@ import { getSurveys } from "@/lib/storage";
 import type { Survey } from "@/lib/types";
 import { useEffect, useState } from "react";
 
-export default function DashboardPage() {
+function DashboardClientView() {
   const [surveys, setSurveys] = useState<Survey[]>([]);
   
   useEffect(() => {
@@ -91,4 +92,24 @@ export default function DashboardPage() {
       </main>
     </div>
   );
+}
+
+
+export default function DashboardPage() {
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
+
+    return isClient ? <DashboardClientView /> : (
+         <div className="flex flex-col min-h-screen bg-secondary/50">
+            <header className="p-4 flex justify-between items-center bg-background border-b">
+                <Logo />
+            </header>
+             <main className="flex-grow p-4 md:p-8 text-center">
+                <h1 className="text-3xl font-headline font-bold">Cargando...</h1>
+            </main>
+        </div>
+    );
 }

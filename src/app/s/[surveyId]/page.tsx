@@ -464,7 +464,11 @@ export default function SurveyPage() {
         setIsClient(true);
     }, []);
 
-    return isClient ? <SurveyClientView /> : <div className="min-h-screen flex items-center justify-center bg-background p-4">Cargando...</div>;
+    if (!isClient) {
+        return <div className="min-h-screen flex items-center justify-center bg-background p-4">Cargando...</div>;
+    }
+
+    return <SurveyClientView />;
 }
 
     
