@@ -126,13 +126,25 @@ function EditorClientView() {
 
     if (surveyToLoad) {
       setSurvey(surveyToLoad);
-      if (surveyToLoad.questions.length > 0 && !selectedQuestionId) {
+      if (surveyToLoad.questions.length > 0) {
         setSelectedQuestionId(surveyToLoad.questions[0].id);
       }
     } else {
-      router.push('/');
+      // If survey doesn't exist, it's a new one. Create and save it.
+      const newSurvey: Survey = {
+        id: surveyId,
+        title: "Encuesta Sin Título",
+        description: "Una nueva encuesta lista para ser editada.",
+        questions: [],
+        uniqueResponse: true,
+      };
+      const updatedSurveys = [...allSurveys, newSurvey];
+      saveSurveys(updatedSurveys);
+      setSurvey(newSurvey);
+      setSelectedQuestionId(null);
     }
-  }, [surveyId, router, selectedQuestionId]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [surveyId]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
