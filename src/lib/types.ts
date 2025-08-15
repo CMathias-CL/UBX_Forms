@@ -31,11 +31,11 @@ export interface Survey {
   description?: string;
   questions: Question[];
   uniqueResponse?: boolean;
-  createdAt: Timestamp;
+  createdAt: string; // Changed from Timestamp to string
 }
 
 export interface YesNoValue {
-    answer: 'Yes' | 'No' | '';
+    answer: 'Sí' | 'No' | '';
     comment?: string;
 }
 
@@ -48,7 +48,7 @@ export interface SurveyResponse {
   id: string;
   surveyId: string;
   respondentId: string;
-  submittedAt: Date | Timestamp;
+  submittedAt: Date; // Keep as Date for client-side logic, it's converted in the firestore function
   answers: Answer[];
 }
 

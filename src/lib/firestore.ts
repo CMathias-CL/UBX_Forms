@@ -31,7 +31,14 @@ export async function createSurvey(title: string): Promise<string> {
 export async function getSurveys(): Promise<Survey[]> {
     const surveysCollection = collection(db, 'surveys');
     const surveySnapshot = await getDocs(surveysCollection);
-    const surveyList = surveySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Survey));
+    const surveyList = surveySnapshot.docs.map(doc => {
+      const data = doc.data();
+      return { 
+        id: doc.id, 
+        ...data,
+        createdAt: (data.createdAt as Timestamp).toDate().toISOString(),
+      } as Survey
+    });
     return surveyList;
 }
 
@@ -45,7 +52,12 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
     const docSnap = await getDoc(docRef);
 
     if (docSnap.exists()) {
-        return { id: docSnap.id, ...docSnap.data() } as Survey;
+        const data = docSnap.data();
+        return { 
+          id: docSnap.id, 
+          ...data,
+          createdAt: (data.createdAt as Timestamp).toDate().toISOString(),
+        } as Survey;
     } else {
         return null;
     }
@@ -57,7 +69,7 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
  * @param surveyData - The partial survey data to update.
  * @returns A promise that resolves when the update is complete.
  */
-export async function updateSurvey(surveyId: string, surveyData: Partial<Survey>): Promise<void> {
+export async function updateSurvey(surveyId: string, surveyData: Partial<Omit<Survey, 'id' | 'createdAt'>>): Promise<void> {
     const surveyRef = doc(db, 'surveys', surveyId);
     await updateDoc(surveyRef, surveyData);
 }

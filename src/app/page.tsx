@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSurveys, createSurvey, deleteSurvey, getResponses } from "@/lib/firestore";
 import { useToast } from "@/hooks/use-toast";
+import { formatDistanceToNow } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 function DashboardClientView() {
   const [surveys, setSurveys] = useState<Survey[]>([]);
@@ -45,6 +47,7 @@ function DashboardClientView() {
   const handleCreateNew = async () => {
     try {
       const newSurveyId = await createSurvey("Encuesta Sin Título");
+      toast({ title: "¡Encuesta Creada!", description: "Ahora puedes comenzar a editar tu nueva encuesta." });
       router.push(`/editor/${newSurveyId}`);
     } catch (error) {
       console.error("Error creating survey:", error);
@@ -105,6 +108,9 @@ function DashboardClientView() {
                  <div className="flex items-center text-sm text-muted-foreground">
                     <Users className="mr-2 h-4 w-4" />
                     <span>{responseCounts[survey.id] || 0} Respuestas</span>
+                </div>
+                 <div className="flex items-center text-sm text-muted-foreground">
+                    <span className="text-xs">Creada {formatDistanceToNow(new Date(survey.createdAt), { addSuffix: true, locale: es })}</span>
                 </div>
               </CardContent>
               <CardContent className="flex-grow flex items-end">
