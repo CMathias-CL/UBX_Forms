@@ -116,7 +116,7 @@ export default function EditorPage() {
   const router = useRouter();
   const surveyId = params.surveyId as string;
   
-  const [survey, setSurvey] = useState<Survey | undefined>();
+  const [survey, setSurvey] = useState<Survey | null>(null);
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [isShareOpen, setShareOpen] = useState(false);
   const { toast } = useToast();
@@ -139,19 +139,23 @@ export default function EditorPage() {
     
     setSurvey(surveyToLoad);
 
-    if (surveyToLoad.questions.length > 0 && !selectedQuestionId) {
-        setSelectedQuestionId(surveyToLoad.questions[0]?.id || null);
-    } else if (surveyToLoad.questions.length === 0) {
+    if (surveyToLoad.questions.length > 0) {
+        setSelectedQuestionId(surveyToLoad.questions[0].id);
+    } else {
         setSelectedQuestionId(null);
     }
-  }, [surveyId, selectedQuestionId]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [surveyId]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
-    setSurvey(prev => prev && ({
-      ...prev,
-      questions: prev.questions.map(q => q.id === updatedQuestion.id ? updatedQuestion : q)
-    }));
+    setSurvey(prev => {
+        if (!prev) return null;
+        return {
+            ...prev,
+            questions: prev.questions.map(q => q.id === updatedQuestion.id ? updatedQuestion : q)
+        };
+    });
   };
   
   const addQuestion = () => {
@@ -162,7 +166,7 @@ export default function EditorPage() {
       required: false,
     };
     setSurvey(prev => {
-        if (!prev) return undefined;
+        if (!prev) return null;
         const updatedSurvey = { ...prev, questions: [...prev.questions, newQuestion] };
         return updatedSurvey;
     });
@@ -171,7 +175,7 @@ export default function EditorPage() {
 
   const deleteQuestion = (id: string) => {
     setSurvey(prev => {
-        if (!prev) return undefined;
+        if (!prev) return null;
         const newQuestions = prev.questions.filter(q => q.id !== id);
         if (selectedQuestionId === id) {
             setSelectedQuestionId(newQuestions[0]?.id || null);
