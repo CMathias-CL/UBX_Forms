@@ -29,7 +29,7 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
 
   const handleFieldChange = (field: keyof Question, value: any) => {
     const updatedQuestion = { ...localQuestion, [field]: value };
-    setLocalQuestion(updatedQuestion);
+    // setLocalQuestion(updatedQuestion); // DO NOT DO THIS - causes race condition
     onUpdate(updatedQuestion);
   };
 
@@ -130,7 +130,7 @@ export default function EditorPage() {
             const surveyData = await getSurvey(surveyId);
             if (surveyData) {
                 setSurvey(surveyData);
-                if (surveyData.questions.length > 0) {
+                if (surveyData.questions.length > 0 && !selectedQuestionId) {
                     setSelectedQuestionId(surveyData.questions[0].id);
                 }
             } else {
