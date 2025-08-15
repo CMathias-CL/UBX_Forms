@@ -1,0 +1,140 @@
+// src/lib/firestore.ts
+'use server';
+
+import { db } from '@/lib/firebase';
+import { collection, doc, addDoc, getDocs, getDoc, updateDoc, deleteDoc, query, where, Timestamp } from 'firebase/firestore';
+import type { Survey, SurveyResponse, Question } from './types';
+
+// --- Survey Functions ---
+
+/**
+ * Creates a new survey in Firestore.
+ * @param title - The title of the survey.
+ * @returns The ID of the newly created survey.
+ */
+export async function createSurvey(title: string): Promise<string> {
+  const newSurvey = {
+    title,
+    description: 'Una nueva encuesta lista para ser editada.',
+    questions: [],
+    uniqueResponse: true,
+    createdAt: Timestamp.now(),
+  };
+  const docRef = await addDoc(collection(db, 'surveys'), newSurvey);
+  return docRef.id;
+}
+
+/**
+ * Fetches all surveys from Firestore.
+ * @returns A promise that resolves to an array of surveys.
+ */
+export async function getSurveys(): Promise<Survey[]> {
+    const surveysCollection = collection(db, 'surveys');
+    const surveySnapshot = await getDocs(surveysCollection);
+    const surveyList = surveySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Survey));
+    return surveyList;
+}
+
+/**
+ * Fetches a single survey by its ID.
+ * @param surveyId - The ID of the survey to fetch.
+ * @returns A promise that resolves to the survey object or null if not found.
+ */
+export async function getSurvey(surveyId: string): Promise<Survey | null> {
+    const docRef = doc(db, 'surveys', surveyId);
+    const docSnap = await getDoc(docRef);
+
+    if (docSnap.exists()) {
+        return { id: docSnap.id, ...docSnap.data() } as Survey;
+    } else {
+        return null;
+    }
+}
+
+/**
+ * Updates a survey in Firestore.
+ * @param surveyId - The ID of the survey to update.
+ * @param surveyData - The partial survey data to update.
+ * @returns A promise that resolves when the update is complete.
+ */
+export async function updateSurvey(surveyId: string, surveyData: Partial<Survey>): Promise<void> {
+    const surveyRef = doc(db, 'surveys', surveyId);
+    await updateDoc(surveyRef, surveyData);
+}
+
+
+/**
+ * Deletes a survey and all its responses from Firestore.
+ * @param surveyId - The ID of the survey to delete.
+ */
+export async function deleteSurvey(surveyId: string): Promise<void> {
+    // Delete the survey
+    await deleteDoc(doc(db, 'surveys', surveyId));
+
+    // Delete all responses associated with the survey
+    const responsesQuery = query(collection(db, 'responses'), where('surveyId', '==', surveyId));
+    const responseSnapshot = await getDocs(responsesQuery);
+    
+    const deletePromises: Promise<void>[] = [];
+    responseSnapshot.forEach((doc) => {
+        deletePromises.push(deleteDoc(doc.ref));
+    });
+
+    await Promise.all(deletePromises);
+}
+
+
+// --- Response Functions ---
+
+/**
+ * Adds a response to a survey.
+ * @param surveyId - The ID of the survey being responded to.
+ * @param answers - The respondent's answers.
+ * @returns The ID of the newly created response.
+ */
+export async function addResponse(surveyId: string, respondentId: string, answers: SurveyResponse['answers']): Promise<string> {
+    const newResponse = {
+        surveyId,
+        respondentId,
+        answers,
+        submittedAt: Timestamp.now(),
+    };
+    const docRef = await addDoc(collection(db, 'responses'), newResponse);
+    return docRef.id;
+}
+
+
+/**
+ * Fetches all responses for a given survey.
+ * @param surveyId - The ID of the survey.
+ * @returns A promise that resolves to an array of responses.
+ */
+export async function getResponses(surveyId: string): Promise<SurveyResponse[]> {
+    const q = query(collection(db, 'responses'), where('surveyId', '==', surveyId));
+    const responseSnapshot = await getDocs(q);
+    const responseList = responseSnapshot.docs.map(doc => {
+        const data = doc.data();
+        return { 
+            id: doc.id,
+            ...data,
+            submittedAt: (data.submittedAt as Timestamp).toDate(),
+         } as SurveyResponse
+    });
+    return responseList;
+}
+
+/**
+ * Checks if a respondent has already submitted a response to a survey.
+ * @param surveyId The ID of the survey.
+ * @param respondentId The ID of the respondent.
+ * @returns A promise that resolves to true if a response exists, false otherwise.
+ */
+export async function hasUserSubmitted(surveyId: string, respondentId: string): Promise<boolean> {
+  const q = query(
+    collection(db, 'responses'),
+    where('surveyId', '==', surveyId),
+    where('respondentId', '==', respondentId)
+  );
+  const responseSnapshot = await getDocs(q);
+  return !responseSnapshot.empty;
+}

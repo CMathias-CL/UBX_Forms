@@ -3,29 +3,55 @@
 
 import { Download, ArrowLeft } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { mockResponses } from "@/lib/mock-data";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Logo from "@/components/logo";
 import Link from "next/link";
 import { SatisfactionValue, YesNoValue, Survey, SurveyResponse } from "@/lib/types";
-import { useEffect, useState } from "react";
-import { getSurveys } from "@/lib/storage";
+import { useEffect, useState, useCallback } from "react";
+import { getSurvey, getResponses } from "@/lib/firestore";
+import { format } from 'date-fns';
 
 function ResultsClientView() {
   const params = useParams();
   const surveyId = params.surveyId as string;
+  const router = useRouter();
   
-  const [survey, setSurvey] = useState<Survey | undefined>();
+  const [survey, setSurvey] = useState<Survey | null>(null);
   const [responses, setResponses] = useState<SurveyResponse[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const allSurveys = getSurveys();
-    setSurvey(allSurveys.find(s => s.id === surveyId));
-    setResponses(mockResponses.filter(r => r.surveyId === surveyId));
+  const fetchResults = useCallback(async () => {
+    if (!surveyId) return;
+    setLoading(true);
+    try {
+      const surveyData = await getSurvey(surveyId);
+      if (surveyData) {
+        setSurvey(surveyData);
+        const responsesData = await getResponses(surveyId);
+        setResponses(responsesData);
+      } else {
+        setSurvey(null);
+      }
+    } catch (error) {
+      console.error("Error fetching results:", error);
+    } finally {
+      setLoading(false);
+    }
   }, [surveyId]);
 
+  useEffect(() => {
+    fetchResults();
+  }, [fetchResults]);
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
+        <h1 className="text-2xl font-bold mb-4">Cargando Resultados...</h1>
+      </div>
+    );
+  }
 
   if (!survey) {
     return (
@@ -48,7 +74,9 @@ function ResultsClientView() {
     const headers = ["ID del Encuestado", "Fecha de Envío", ...survey.questions.map(q => q.title)];
     
     const rows = responses.map(response => {
-      const row: (string | number)[] = [response.respondentId, response.submittedAt.toISOString()];
+      const submittedAt = response.submittedAt instanceof Date ? response.submittedAt.toISOString() : new Date().toISOString();
+      const row: (string | number)[] = [response.respondentId, submittedAt];
+      
       survey.questions.forEach(question => {
         const answer = response.answers.find(a => a.questionId === question.id);
         let value = answer?.value ?? "N/A";
@@ -56,18 +84,14 @@ function ResultsClientView() {
         if (question.type === 'satisfaction-rating' && typeof value === 'object' && value !== null) {
           const satisfactionValue = value as SatisfactionValue;
           value = satisfactionValue.rating;
-          if (satisfactionValue.explanation) {
-            value += ` (${satisfactionValue.explanation})`;
-          }
+          if (satisfactionValue.explanation) value += ` (${satisfactionValue.explanation})`;
         } else if (question.type === 'yes-no' && typeof value === 'object' && value !== null) {
           const yesNoValue = value as YesNoValue;
           value = yesNoValue.answer;
-          if (yesNoValue.comment) {
-            value += ` (${yesNoValue.comment})`;
-          }
+          if (yesNoValue.comment) value += ` (${yesNoValue.comment})`;
         }
         
-        row.push(Array.isArray(value) ? value.join(', ') : String(value));
+        row.push(Array.isArray(value) ? `"${value.join(', ')}"` : `"${String(value)}"`);
       });
       return row;
     });
@@ -83,6 +107,10 @@ function ResultsClientView() {
     link.click();
     document.body.removeChild(link);
   };
+
+  const formatRespondentId = (id: string) => {
+    return `...${id.slice(-6)}`;
+  }
 
   return (
     <div className="min-h-screen bg-secondary/50">
@@ -126,7 +154,7 @@ function ResultsClientView() {
                     <TableBody>
                     {responses.map(response => (
                         <TableRow key={response.id}>
-                        <TableCell className="font-medium">{response.respondentId}</TableCell>
+                        <TableCell className="font-medium" title={response.respondentId}>{formatRespondentId(response.respondentId)}</TableCell>
                         {survey.questions.map(question => {
                             const answer = response.answers.find(a => a.questionId === question.id);
                             let value;
@@ -135,14 +163,10 @@ function ResultsClientView() {
                                     value = `${answer.value} ★`;
                                 } else if (question.type === 'satisfaction-rating' && typeof answer.value === 'object' && answer.value !== null) {
                                     const satValue = answer.value as SatisfactionValue;
-                                    value = satValue.explanation 
-                                    ? `${satValue.rating} (${satValue.explanation})`
-                                    : satValue.rating;
+                                    value = satValue.explanation ? `${satValue.rating} (${satValue.explanation})` : satValue.rating;
                                 } else if (question.type === 'yes-no' && typeof answer.value === 'object' && answer.value !== null) {
                                     const yesNoValue = answer.value as YesNoValue;
-                                    value = yesNoValue.comment 
-                                    ? `${yesNoValue.answer} (${yesNoValue.comment})`
-                                    : yesNoValue.answer;
+                                    value = yesNoValue.comment ? `${yesNoValue.answer} (${yesNoValue.comment})` : yesNoValue.answer;
                                 }
                                 else {
                                     value = answer.value;

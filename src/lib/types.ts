@@ -1,3 +1,5 @@
+import type { Timestamp } from 'firebase/firestore';
+
 export type QuestionType =
   | 'short-text'
   | 'long-text'
@@ -28,8 +30,8 @@ export interface Survey {
   title: string;
   description?: string;
   questions: Question[];
-  shortLink?: string;
   uniqueResponse?: boolean;
+  createdAt: Timestamp;
 }
 
 export interface YesNoValue {
@@ -46,7 +48,7 @@ export interface SurveyResponse {
   id: string;
   surveyId: string;
   respondentId: string;
-  submittedAt: Date;
+  submittedAt: Date | Timestamp;
   answers: Answer[];
 }
 

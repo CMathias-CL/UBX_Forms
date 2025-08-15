@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Star, Smile, Meh, Frown, Angry, ThumbsUp, ThumbsDown } from "lucide-react";
 
@@ -17,7 +17,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import Logo from "@/components/logo";
 import { cn } from "@/lib/utils";
-import { getSurveys } from "@/lib/storage";
+import { getSurvey, addResponse, hasUserSubmitted } from "@/lib/firestore";
+import { nanoid } from 'nanoid';
 
 const StarRating = ({ value, onChange }: { value: number; onChange: (value: number) => void }) => {
   return (
@@ -214,15 +215,17 @@ const QuestionComponent = ({
     case 'yes-no':
         return <YesNoQuestion value={currentValue || { answer: '', comment: ''}} onChange={onAnswer} />;
     case 'file-upload':
+        // Note: File upload requires a backend to handle the file.
+        // This is a placeholder UI.
         return (
           <div className="flex items-center justify-center w-full">
             <Label htmlFor="file-upload" className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer bg-secondary hover:bg-muted">
                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
                     <svg className="w-8 h-8 mb-4 text-muted-foreground" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 16"><path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"/></svg>
                     <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Haz clic para subir</span> o arrastra y suelta</p>
-                    <p className="text-xs text-muted-foreground">SVG, PNG, JPG o GIF (MAX. 800x400px)</p>
+                    <p className="text-xs text-muted-foreground">Funcionalidad no implementada en este prototipo.</p>
                 </div>
-                <Input id="file-upload" type="file" className="hidden" />
+                <Input id="file-upload" type="file" className="hidden" disabled />
             </Label>
         </div> 
         );
@@ -237,28 +240,50 @@ function SurveyClientView() {
   const { toast } = useToast();
   const surveyId = params.surveyId as string;
 
-  const [survey, setSurvey] = useState<Survey | undefined | null>(undefined);
+  const [survey, setSurvey] = useState<Survey | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [isAnimatingOut, setIsAnimatingOut] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
-  
+  const [loading, setLoading] = useState(true);
+  const [respondentId, setRespondentId] = useState('');
+
   useEffect(() => {
-    const allSurveys = getSurveys();
-    const loadedSurvey = allSurveys.find(s => s.id === surveyId);
-    
-    if (loadedSurvey) {
-      setSurvey(loadedSurvey);
-      if (loadedSurvey.uniqueResponse) {
-          const submitted = localStorage.getItem(`submitted_${surveyId}`);
-          if (submitted) {
-              setHasSubmitted(true);
-          }
-      }
-    } else {
-        setSurvey(null); // Explicitly set to null if not found
+    let currentRespondentId = localStorage.getItem('respondentId');
+    if (!currentRespondentId) {
+      currentRespondentId = nanoid();
+      localStorage.setItem('respondentId', currentRespondentId);
     }
-  }, [surveyId]);
+    setRespondentId(currentRespondentId);
+  }, []);
+
+  const fetchSurvey = useCallback(async () => {
+    if (!surveyId || !respondentId) return;
+
+    try {
+      const surveyData = await getSurvey(surveyId);
+      if (surveyData) {
+        setSurvey(surveyData);
+        if (surveyData.uniqueResponse) {
+          const alreadySubmitted = await hasUserSubmitted(surveyId, respondentId);
+          if (alreadySubmitted) {
+            setHasSubmitted(true);
+          }
+        }
+      } else {
+        setSurvey(null); // Explicitly set to null if not found
+      }
+    } catch (error) {
+      console.error("Error fetching survey:", error);
+      toast({ title: "Error", description: "No se pudo cargar la encuesta.", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  }, [surveyId, respondentId, toast]);
+
+  useEffect(() => {
+    fetchSurvey();
+  }, [fetchSurvey]);
 
   const currentQuestion = survey?.questions[currentQuestionIndex];
   const totalQuestions = survey?.questions.length ?? 0;
@@ -270,13 +295,9 @@ function SurveyClientView() {
     if (currentQuestion.required) {
       let isInvalid = false;
       if (currentQuestion.type === 'satisfaction-rating') {
-        if (!currentValue?.rating) {
-          isInvalid = true;
-        }
+        if (!currentValue?.rating) isInvalid = true;
       } else if (currentQuestion.type === 'yes-no') {
-        if (!currentValue?.answer) {
-          isInvalid = true;
-        }
+        if (!currentValue?.answer) isInvalid = true;
       } else if (currentValue === undefined || currentValue === '' || currentValue === 0 || currentValue?.length === 0) {
         isInvalid = true;
       }
@@ -302,18 +323,18 @@ function SurveyClientView() {
     }
   };
 
-  useEffect(() => {
-    const handleKeyPress = (e: KeyboardEvent) => {
+  const handleKeyPress = useCallback((e: KeyboardEvent) => {
       if (e.key === 'Enter' && e.target instanceof HTMLElement && !['textarea', 'a', 'button'].includes(e.target.tagName.toLowerCase())) {
         handleNext();
       }
-    };
+    }, [handleNext]);
+
+  useEffect(() => {
     if (currentQuestion) {
       window.addEventListener('keydown', handleKeyPress);
     }
     return () => window.removeEventListener('keydown', handleKeyPress);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentQuestion, answers]);
+  }, [currentQuestion, handleKeyPress]);
 
   
   const handleAnswer = (value: any) => {
@@ -333,18 +354,24 @@ function SurveyClientView() {
     return answers.find(a => a.questionId === currentQuestion.id)?.value;
   };
 
-  const finishSurvey = () => {
-    if (!survey) return;
+  const finishSurvey = async () => {
+    if (!survey || !respondentId) return;
     setIsAnimatingOut(true);
-    setTimeout(() => {
+
+    try {
+        await addResponse(surveyId, respondentId, answers);
         if (survey.uniqueResponse) {
+          // Additional local flag to prevent re-taking survey in the same session
           localStorage.setItem(`submitted_${surveyId}`, 'true');
         }
-        console.log("Enviando respuestas para la encuesta:", surveyId, answers);
-        // Aquí se guardarían las respuestas en el backend.
-        // Por ahora, redirigimos a los resultados.
-        router.push(`/results/${surveyId}`);
-    }, 300);
+        setHasSubmitted(true);
+        // Redirect after a short delay to show completion animation
+        setTimeout(() => router.push(`/results/${surveyId}`), 1000);
+    } catch (error) {
+        console.error("Error submitting response:", error);
+        toast({ title: "Error", description: "No se pudo enviar tu respuesta.", variant: "destructive" });
+        setIsAnimatingOut(false);
+    }
   };
 
   const handlePrevious = () => {
@@ -359,7 +386,7 @@ function SurveyClientView() {
     }
   };
   
-  if (survey === undefined) {
+  if (loading) {
      return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         Cargando...

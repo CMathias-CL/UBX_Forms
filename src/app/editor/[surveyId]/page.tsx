@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
-import { PlusCircle, Trash2, GripVertical, Check, Eye, Save, Share2, Link2, ArrowLeft } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { PlusCircle, Trash2, GripVertical, Eye, Save, Share2, ArrowLeft } from "lucide-react";
 import type { Question, Survey } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,7 +17,8 @@ import { cn } from "@/lib/utils";
 import { ShareLinkDialog } from "@/components/survey/share-link-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useParams, useRouter } from "next/navigation";
-import { getSurveys, saveSurveys } from "@/lib/storage";
+import { getSurvey, updateSurvey } from "@/lib/firestore";
+import { nanoid } from 'nanoid';
 
 const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; onUpdate: (q: Question) => void; onDelete: (id: string) => void; }) => {
   const [localQuestion, setLocalQuestion] = useState(question);
@@ -40,7 +41,7 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
   };
 
   const addOption = () => {
-    const newOption = { id: `opt-${Date.now()}`, label: `Opción ${ (localQuestion.options?.length || 0) + 1 }` };
+    const newOption = { id: `opt-${nanoid(8)}`, label: `Opción ${ (localQuestion.options?.length || 0) + 1 }` };
     const updatedOptions = [...(localQuestion.options || []), newOption];
     handleFieldChange('options', updatedOptions);
   };
@@ -59,7 +60,7 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
       <CardContent className="space-y-6">
         <div className="space-y-2">
           <Label htmlFor="q-title">Título de la Pregunta</Label>
-          <Input id="q-title" value={localQuestion.title} onChange={e => handleFieldChange('title', e.target.value)} />
+          <Textarea id="q-title" value={localQuestion.title} onChange={e => handleFieldChange('title', e.target.value)} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="q-desc">Descripción (opcional)</Label>
@@ -118,29 +119,33 @@ function EditorClientView() {
   const [survey, setSurvey] = useState<Survey | null>(null);
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [isShareOpen, setShareOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  useEffect(() => {
-    const allSurveys = getSurveys();
-    let surveyToLoad = allSurveys.find(s => s.id === surveyId);
+  const fetchSurvey = useCallback(async () => {
+    if (!surveyId) return;
+    try {
+      const surveyData = await getSurvey(surveyId);
+      if (surveyData) {
+        setSurvey(surveyData);
+        if (surveyData.questions.length > 0) {
+          setSelectedQuestionId(surveyData.questions[0].id);
+        }
+      } else {
+        toast({ title: "Error", description: "Encuesta no encontrada.", variant: "destructive" });
+        router.push('/');
+      }
+    } catch (error) {
+      console.error("Error fetching survey:", error);
+      toast({ title: "Error", description: "No se pudo cargar la encuesta.", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  }, [surveyId, router, toast]);
 
-    if (!surveyToLoad) {
-      surveyToLoad = {
-        id: surveyId,
-        title: "Encuesta Sin Título",
-        description: "Una nueva encuesta lista para ser editada.",
-        questions: [],
-        uniqueResponse: true,
-      };
-      const updatedSurveys = [...allSurveys, surveyToLoad];
-      saveSurveys(updatedSurveys);
-    }
-    
-    setSurvey(surveyToLoad);
-    if (surveyToLoad.questions.length > 0 && !selectedQuestionId) {
-      setSelectedQuestionId(surveyToLoad.questions[0].id);
-    }
-  }, [surveyId, selectedQuestionId]);
+  useEffect(() => {
+    fetchSurvey();
+  }, [fetchSurvey]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
@@ -155,7 +160,7 @@ function EditorClientView() {
   
   const addQuestion = () => {
     const newQuestion: Question = {
-      id: `q-${Date.now()}`,
+      id: `q-${nanoid(8)}`,
       title: 'Nueva Pregunta',
       type: 'short-text',
       required: false,
@@ -163,9 +168,9 @@ function EditorClientView() {
     setSurvey(prev => {
         if (!prev) return null;
         const updatedSurvey = { ...prev, questions: [...prev.questions, newQuestion] };
+        setSelectedQuestionId(newQuestion.id);
         return updatedSurvey;
     });
-    setSelectedQuestionId(newQuestion.id);
   };
 
   const deleteQuestion = (id: string) => {
@@ -184,31 +189,30 @@ function EditorClientView() {
   };
 
   const generateShortLink = () => {
-    if (!survey) return;
-    const newShortLink = `${window.location.origin}/s/${survey.id}`;
-    setSurvey(prev => prev && ({ ...prev, shortLink: newShortLink }));
     setShareOpen(true);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
      if (!survey) return;
-     const allSurveys = getSurveys();
-     const surveyIndex = allSurveys.findIndex(s => s.id === survey.id);
-     if (surveyIndex > -1) {
-         allSurveys[surveyIndex] = survey;
-     } else {
-         allSurveys.push(survey);
+     try {
+         await updateSurvey(surveyId, {
+             title: survey.title,
+             description: survey.description,
+             questions: survey.questions,
+             uniqueResponse: survey.uniqueResponse,
+         });
+         toast({
+            title: "¡Encuesta Guardada!",
+            description: "Tus cambios han sido guardados exitosamente.",
+         });
+         router.push('/');
+     } catch (error) {
+         console.error("Error saving survey:", error);
+         toast({ title: "Error", description: "No se pudo guardar la encuesta.", variant: "destructive" });
      }
-     saveSurveys(allSurveys);
-
-     toast({
-        title: "¡Encuesta Guardada!",
-        description: "Tus cambios han sido guardados exitosamente.",
-     });
-     router.push('/');
   };
 
-  if (!survey) {
+  if (loading) {
       return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
             <h1 className="text-2xl font-bold mb-4">Cargando Editor...</h1>
@@ -216,14 +220,23 @@ function EditorClientView() {
     );
   }
 
+  if (!survey) {
+       return (
+        <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
+            <h1 className="text-2xl font-bold mb-4">Encuesta no encontrada</h1>
+        </div>
+    );
+  }
+
   const selectedQuestion = survey.questions.find(q => q.id === selectedQuestionId);
+  const shareLink = `${window.location.origin}/s/${survey.id}`;
 
   return (
     <>
       <ShareLinkDialog 
         isOpen={isShareOpen} 
         setIsOpen={setShareOpen} 
-        link={survey.shortLink || ''} 
+        link={shareLink} 
       />
       <div className="min-h-screen bg-secondary/50 flex flex-col">
         <header className="bg-background p-4 flex justify-between items-center border-b sticky top-0 z-10">
@@ -258,7 +271,6 @@ function EditorClientView() {
           </nav>
         </header>
         <div className="flex-grow grid md:grid-cols-[1fr_2fr] lg:grid-cols-[1fr_3fr] gap-6 p-6">
-          {/* Left Panel: Questions List & Settings */}
           <div className="bg-background rounded-lg border p-4 flex flex-col gap-6">
             <div className="flex flex-col h-1/2">
                 <h2 className="text-lg font-headline font-semibold mb-4">Preguntas</h2>
@@ -296,18 +308,10 @@ function EditorClientView() {
                             onCheckedChange={c => handleSurveyChange('uniqueResponse', c)}
                         />
                     </div>
-                     <div className="flex items-center justify-between p-3 rounded-md border">
-                        <Label htmlFor="short-link">Enlace Corto</Label>
-                        <Button variant="ghost" size="sm" onClick={generateShortLink}>
-                           <Link2 className="mr-2 h-4 w-4"/>
-                           Generar
-                        </Button>
-                    </div>
                 </div>
             </div>
           </div>
 
-          {/* Right Panel: Question Editor */}
           <div className="flex items-start justify-center">
               {selectedQuestion ? (
                   <QuestionEditor 
