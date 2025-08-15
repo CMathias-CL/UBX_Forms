@@ -234,7 +234,7 @@ const QuestionComponent = ({
   }
 };
 
-function SurveyClientView() {
+export default function SurveyPage() {
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
@@ -482,18 +482,4 @@ function SurveyClientView() {
       </footer>
     </div>
   );
-}
-
-export default function SurveyPage() {
-    const [isClient, setIsClient] = useState(false);
-
-    useEffect(() => {
-        setIsClient(true);
-    }, []);
-
-    if (!isClient) {
-        return <div className="min-h-screen flex items-center justify-center bg-background p-4">Cargando...</div>;
-    }
-
-    return <SurveyClientView />;
 }

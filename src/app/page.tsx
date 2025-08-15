@@ -14,7 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 
-function DashboardClientView() {
+export default function DashboardPage() {
   const [surveys, setSurveys] = useState<Survey[]>([]);
   const [responseCounts, setResponseCounts] = useState<{[key: string]: number}>({});
   const [loading, setLoading] = useState(true);
@@ -146,27 +146,4 @@ function DashboardClientView() {
       </main>
     </div>
   );
-}
-
-export default function DashboardPage() {
-    const [isClient, setIsClient] = useState(false);
-
-    useEffect(() => {
-        setIsClient(true);
-    }, []);
-
-    if (!isClient) {
-        return (
-             <div className="flex flex-col min-h-screen bg-secondary/50">
-                <header className="p-4 flex justify-between items-center bg-background border-b">
-                    <Logo />
-                </header>
-                 <main className="flex-grow p-4 md:p-8 text-center">
-                    <h1 className="text-3xl font-headline font-bold">Cargando...</h1>
-                </main>
-            </div>
-        );
-    }
-    
-    return <DashboardClientView />;
 }

@@ -111,7 +111,7 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
   );
 };
 
-function EditorClientView() {
+export default function EditorPage() {
   const params = useParams();
   const router = useRouter();
   const surveyId = params.surveyId as string;
@@ -195,7 +195,7 @@ function EditorClientView() {
   const handleSave = async () => {
      if (!survey) return;
      try {
-         await updateSurvey(surveyId, {
+         await updateSurvey(survey.id, {
              title: survey.title,
              description: survey.description,
              questions: survey.questions,
@@ -331,22 +331,3 @@ function EditorClientView() {
     </>
   );
 }
-
-export default function EditorPage() {
-    const [isClient, setIsClient] = useState(false);
-
-    useEffect(() => {
-        setIsClient(true);
-    }, []);
-
-    if (!isClient) {
-        return (
-            <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
-                <h1 className="text-2xl font-bold mb-4">Cargando Editor...</h1>
-            </div>
-        );
-    }
-    
-    return <EditorClientView />;
-}
-

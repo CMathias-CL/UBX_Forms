@@ -13,7 +13,7 @@ import { useEffect, useState, useCallback } from "react";
 import { getSurvey, getResponses } from "@/lib/firestore";
 import { format } from 'date-fns';
 
-function ResultsClientView() {
+export default function ResultsPage() {
   const params = useParams();
   const surveyId = params.surveyId as string;
   const router = useRouter();
@@ -194,22 +194,4 @@ function ResultsClientView() {
       </main>
     </div>
   );
-}
-
-export default function ResultsPage() {
-    const [isClient, setIsClient] = useState(false);
-
-    useEffect(() => {
-        setIsClient(true);
-    }, []);
-
-    if (!isClient) {
-        return (
-            <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
-                <h1 className="text-2xl font-bold mb-4">Cargando Resultados...</h1>
-            </div>
-        );
-    }
-    
-    return <ResultsClientView />;
 }
