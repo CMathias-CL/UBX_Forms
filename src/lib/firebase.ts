@@ -13,23 +13,9 @@ const firebaseConfig = {
   messagingSenderId: "841858662875"
 };
 
-let app: FirebaseApp;
-let db: Firestore;
-let storage: FirebaseStorage;
-
-function initializeFirebase() {
-    if (!getApps().length) {
-        app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        storage = getStorage(app);
-    } else {
-        app = getApp();
-        db = getFirestore(app);
-        storage = getStorage(app);
-    }
-}
-
-// Call initialization
-initializeFirebase();
+// Initialize Firebase
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const storage = getStorage(app);
 
 export { app, db, storage };
