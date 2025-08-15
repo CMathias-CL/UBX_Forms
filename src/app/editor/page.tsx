@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PlusCircle, Trash2, GripVertical, Check, Eye, Save, Share2, Link2 } from "lucide-react";
 import { mockSurvey } from "@/lib/mock-data";
 import type { Question, Survey } from "@/lib/types";
@@ -19,6 +19,10 @@ import { useToast } from "@/hooks/use-toast";
 
 const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; onUpdate: (q: Question) => void; onDelete: (id: string) => void; }) => {
   const [localQuestion, setLocalQuestion] = useState(question);
+
+  useEffect(() => {
+    setLocalQuestion(question);
+  }, [question]);
 
   const handleFieldChange = (field: keyof Question, value: any) => {
     const updatedQuestion = { ...localQuestion, [field]: value };
@@ -68,6 +72,7 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
                 <SelectContent>
                     <SelectItem value="short-text">Short Text</SelectItem>
                     <SelectItem value="long-text">Long Text</SelectItem>
+                    <SelectItem value="yes-no">Yes/No</SelectItem>
                     <SelectItem value="multiple-choice">Multiple Choice</SelectItem>
                     <SelectItem value="dropdown">Dropdown</SelectItem>
                     <SelectItem value="email">Email</SelectItem>

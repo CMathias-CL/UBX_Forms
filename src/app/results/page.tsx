@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Logo from "@/components/logo";
 import Link from "next/link";
-import { SatisfactionValue } from "@/lib/types";
+import { SatisfactionValue, YesNoValue } from "@/lib/types";
 
 export default function ResultsPage() {
   
@@ -26,6 +26,12 @@ export default function ResultsPage() {
           value = satisfactionValue.rating;
           if (satisfactionValue.explanation) {
             value += ` (${satisfactionValue.explanation})`;
+          }
+        } else if (question.type === 'yes-no' && typeof value === 'object' && value !== null) {
+          const yesNoValue = value as YesNoValue;
+          value = yesNoValue.answer;
+          if (yesNoValue.comment) {
+            value += ` (${yesNoValue.comment})`;
           }
         }
         
@@ -97,7 +103,13 @@ export default function ResultsPage() {
                                 value = satValue.explanation 
                                   ? `${satValue.rating} (${satValue.explanation})`
                                   : satValue.rating;
-                            } else {
+                            } else if (question.type === 'yes-no' && typeof answer.value === 'object' && answer.value !== null) {
+                                const yesNoValue = answer.value as YesNoValue;
+                                value = yesNoValue.comment 
+                                  ? `${yesNoValue.answer} (${yesNoValue.comment})`
+                                  : yesNoValue.answer;
+                            }
+                             else {
                                 value = answer.value;
                             }
                         } else {

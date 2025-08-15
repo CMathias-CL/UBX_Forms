@@ -6,7 +6,8 @@ export type QuestionType =
   | 'email'
   | 'file-upload'
   | 'star-rating'
-  | 'satisfaction-rating';
+  | 'satisfaction-rating'
+  | 'yes-no';
 
 export interface QuestionOption {
   id: string;
@@ -29,6 +30,11 @@ export interface Survey {
   questions: Question[];
   shortLink?: string;
   uniqueResponse?: boolean;
+}
+
+export interface YesNoValue {
+    answer: 'Yes' | 'No' | '';
+    comment?: string;
 }
 
 export interface Answer {

@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Star, Smile, Meh, Frown, Angry } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Star, Smile, Meh, Frown, Angry, ThumbsUp, ThumbsDown } from "lucide-react";
 
 import { mockSurvey } from "@/lib/mock-data";
-import type { Question, Answer, SatisfactionValue } from "@/lib/types";
+import type { Question, Answer, SatisfactionValue, YesNoValue } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/survey/progress-bar";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -112,6 +112,57 @@ const SatisfactionRating = ({ value, onChange }: { value: SatisfactionValue; onC
     );
 };
 
+const YesNoQuestion = ({ value, onChange }: { value: YesNoValue; onChange: (value: YesNoValue) => void }) => {
+    const [comment, setComment] = useState(value?.comment || '');
+
+    const handleAnswerChange = (answer: 'Yes' | 'No') => {
+        onChange({ answer, comment: answer === 'No' ? comment : undefined });
+    };
+
+    const handleCommentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        const newComment = e.target.value;
+        setComment(newComment);
+        if (value.answer === 'No') {
+            onChange({ ...value, comment: newComment });
+        }
+    };
+    
+    return (
+        <div className="flex flex-col items-center gap-6">
+            <div className="flex justify-center gap-4 md:gap-8">
+                <Button 
+                    variant={value?.answer === 'Yes' ? 'default' : 'outline'}
+                    className="h-24 w-24 md:h-32 md:w-32 flex flex-col gap-2"
+                    onClick={() => handleAnswerChange('Yes')}
+                >
+                    <ThumbsUp className="w-10 h-10" />
+                    <span className="text-lg">Yes</span>
+                </Button>
+                <Button 
+                    variant={value?.answer === 'No' ? 'destructive' : 'outline'}
+                    className="h-24 w-24 md:h-32 md:w-32 flex flex-col gap-2"
+                    onClick={() => handleAnswerChange('No')}
+                >
+                    <ThumbsDown className="w-10 h-10" />
+                    <span className="text-lg">No</span>
+                </Button>
+            </div>
+            {value?.answer === 'No' && (
+                <div className="w-full mt-4 animate-fade-in-up">
+                    <Label htmlFor="yes-no-comment" className="text-sm font-medium">Care to share why? (optional)</Label>
+                    <Textarea 
+                        id="yes-no-comment"
+                        value={comment}
+                        onChange={handleCommentChange}
+                        placeholder="Your feedback helps us improve..."
+                        className="mt-2"
+                    />
+                </div>
+            )}
+        </div>
+    );
+};
+
 
 const QuestionComponent = ({
   question,
@@ -159,6 +210,8 @@ const QuestionComponent = ({
         return <StarRating value={currentValue || 0} onChange={onAnswer} />;
     case 'satisfaction-rating':
         return <SatisfactionRating value={currentValue || { rating: '', explanation: ''}} onChange={onAnswer} />;
+    case 'yes-no':
+        return <YesNoQuestion value={currentValue || { answer: '', comment: ''}} onChange={onAnswer} />;
     case 'file-upload':
         return (
           <div className="flex items-center justify-center w-full">
@@ -236,6 +289,10 @@ export default function SurveyPage() {
       let isInvalid = false;
       if (currentQuestion.type === 'satisfaction-rating') {
         if (!currentValue?.rating) {
+          isInvalid = true;
+        }
+      } else if (currentQuestion.type === 'yes-no') {
+        if (!currentValue?.answer) {
           isInvalid = true;
         }
       } else if (currentValue === undefined || currentValue === '' || currentValue === 0 || currentValue?.length === 0) {
