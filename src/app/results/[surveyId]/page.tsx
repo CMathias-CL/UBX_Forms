@@ -9,17 +9,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Logo from "@/components/logo";
 import Link from "next/link";
-import { SatisfactionValue, YesNoValue, Survey } from "@/lib/types";
+import { SatisfactionValue, YesNoValue, Survey, SurveyResponse } from "@/lib/types";
 import { useEffect, useState } from "react";
 import { getSurveys } from "@/lib/storage";
 
 function ResultsClientView() {
   const params = useParams();
-  const router = useRouter();
   const surveyId = params.surveyId as string;
   
   const [survey, setSurvey] = useState<Survey | undefined>();
-  const [responses, setResponses] = useState(mockResponses.filter(r => r.surveyId === surveyId));
+  const [responses, setResponses] = useState<SurveyResponse[]>([]);
 
   useEffect(() => {
     const allSurveys = getSurveys();

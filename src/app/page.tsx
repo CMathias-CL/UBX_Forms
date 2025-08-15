@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { PlusCircle, Edit, BarChart2, Link2, Users } from "lucide-react";
 import Logo from "@/components/logo";
 import { mockResponses } from "@/lib/mock-data";
-import { getSurveys, saveSurveys } from "@/lib/storage";
+import { getSurveys } from "@/lib/storage";
 import type { Survey } from "@/lib/types";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";

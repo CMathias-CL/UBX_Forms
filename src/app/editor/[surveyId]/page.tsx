@@ -121,31 +121,26 @@ function EditorClientView() {
   const { toast } = useToast();
 
   useEffect(() => {
-    let allSurveys = getSurveys();
+    const allSurveys = getSurveys();
     let surveyToLoad = allSurveys.find(s => s.id === surveyId);
 
     if (!surveyToLoad) {
-      // If survey doesn't exist, it's a new one. Create and save it.
-      const newSurvey: Survey = {
+      surveyToLoad = {
         id: surveyId,
         title: "Encuesta Sin Título",
         description: "Una nueva encuesta lista para ser editada.",
         questions: [],
         uniqueResponse: true,
       };
-      const updatedSurveys = [...allSurveys, newSurvey];
+      const updatedSurveys = [...allSurveys, surveyToLoad];
       saveSurveys(updatedSurveys);
-      surveyToLoad = newSurvey;
     }
     
     setSurvey(surveyToLoad);
     if (surveyToLoad.questions.length > 0 && !selectedQuestionId) {
       setSelectedQuestionId(surveyToLoad.questions[0].id);
-    } else {
-      setSelectedQuestionId(null);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surveyId]);
+  }, [surveyId, selectedQuestionId]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
