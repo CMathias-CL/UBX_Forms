@@ -241,6 +241,9 @@ export default function SurveyPage() {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [isAnimatingOut, setIsAnimatingOut] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  
+  const currentQuestion = survey?.questions[currentQuestionIndex];
+  const totalQuestions = survey?.questions.length ?? 0;
 
   useEffect(() => {
     const allSurveys = getSurveys();
@@ -254,26 +257,21 @@ export default function SurveyPage() {
     }
   }, [surveyId]);
   
-  if (!survey) {
-     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Encuesta no encontrada</CardTitle>
-            <CardDescription>Esta encuesta puede haber sido movida o eliminada.</CardDescription>
-          </CardHeader>
-          <CardContent>
-             <Button onClick={() => router.push('/')}>Volver a un lugar seguro</Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && e.target instanceof HTMLElement && !['textarea', 'a', 'button'].includes(e.target.tagName.toLowerCase())) {
+        handleNext();
+      }
+    };
+    if (currentQuestion) {
+      window.addEventListener('keydown', handleKeyPress);
+    }
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [currentQuestion, answers]);
 
-  const currentQuestion = survey.questions[currentQuestionIndex];
-  const totalQuestions = survey.questions.length;
   
   const handleAnswer = (value: any) => {
+    if (!currentQuestion) return;
     const existingAnswerIndex = answers.findIndex(a => a.questionId === currentQuestion.id);
     const newAnswers = [...answers];
     if (existingAnswerIndex > -1) {
@@ -285,10 +283,12 @@ export default function SurveyPage() {
   };
   
   const getCurrentValue = () => {
+    if (!currentQuestion) return undefined;
     return answers.find(a => a.questionId === currentQuestion.id)?.value;
   };
 
   const finishSurvey = () => {
+    if (!survey) return;
     setIsAnimatingOut(true);
     setTimeout(() => {
         if (survey.uniqueResponse) {
@@ -302,6 +302,8 @@ export default function SurveyPage() {
   };
 
   const handleNext = () => {
+    if (!currentQuestion) return;
+
     const currentValue = getCurrentValue();
     if (currentQuestion.required) {
       let isInvalid = false;
@@ -349,17 +351,23 @@ export default function SurveyPage() {
         router.push('/');
     }
   };
-
-  useEffect(() => {
-    const handleKeyPress = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && e.target instanceof HTMLElement && !['textarea', 'a', 'button'].includes(e.target.tagName.toLowerCase())) {
-        handleNext();
-      }
-    };
-    window.addEventListener('keydown', handleKeyPress);
-    return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [currentQuestion, answers]);
-
+  
+  if (!survey) {
+     return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Encuesta no encontrada</CardTitle>
+            <CardDescription>Esta encuesta puede haber sido movida o eliminada.</CardDescription>
+          </CardHeader>
+          <CardContent>
+             <Button onClick={() => router.push('/')}>Volver a un lugar seguro</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+  
   if (hasSubmitted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
