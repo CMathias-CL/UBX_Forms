@@ -1,3 +1,4 @@
+
 import type { Survey } from './types';
 import { mockSurveys } from './mock-data';
 
@@ -10,15 +11,22 @@ export function getSurveys(): Survey[] {
   
   const storedSurveys = localStorage.getItem(STORAGE_KEY);
   if (storedSurveys) {
-    return JSON.parse(storedSurveys);
+    try {
+        const parsed = JSON.parse(storedSurveys);
+        return Array.isArray(parsed) ? parsed : mockSurveys;
+    } catch (e) {
+        return mockSurveys;
+    }
   } else {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(mockSurveys));
     return mockSurveys;
   }
 }
 
-export function saveSurveys(surveys: Survey[]): void {
+export function saveSurveys(surveys: Survey[] | null | undefined): void {
   if (typeof window !== 'undefined') {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(surveys));
+    if (surveys && Array.isArray(surveys)) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(surveys));
+    }
   }
 }

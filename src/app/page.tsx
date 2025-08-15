@@ -7,12 +7,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { PlusCircle, Edit, BarChart2, Link2, Users } from "lucide-react";
 import Logo from "@/components/logo";
 import { mockResponses } from "@/lib/mock-data";
-import { getSurveys } from "@/lib/storage";
+import { getSurveys, saveSurveys } from "@/lib/storage";
 import type { Survey } from "@/lib/types";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 function DashboardClientView() {
   const [surveys, setSurveys] = useState<Survey[]>([]);
+  const router = useRouter();
   
   useEffect(() => {
     setSurveys(getSurveys());
@@ -24,7 +26,20 @@ function DashboardClientView() {
 
   const handleCreateNew = () => {
     const newSurveyId = `survey-${Date.now()}`;
-    window.location.href = `/editor/${newSurveyId}`;
+    const newSurvey: Survey = {
+        id: newSurveyId,
+        title: "Encuesta Sin Título",
+        description: "Una nueva encuesta lista para ser editada.",
+        questions: [],
+        uniqueResponse: true,
+    };
+    
+    const currentSurveys = getSurveys();
+    const updatedSurveys = [...currentSurveys, newSurvey];
+    saveSurveys(updatedSurveys);
+    setSurveys(updatedSurveys);
+
+    router.push(`/editor/${newSurveyId}`);
   };
 
   return (

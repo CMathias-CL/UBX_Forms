@@ -19,11 +19,12 @@ function ResultsClientView() {
   const surveyId = params.surveyId as string;
   
   const [survey, setSurvey] = useState<Survey | undefined>();
-  const responses = mockResponses.filter(r => r.surveyId === surveyId);
+  const [responses, setResponses] = useState(mockResponses.filter(r => r.surveyId === surveyId));
 
   useEffect(() => {
     const allSurveys = getSurveys();
     setSurvey(allSurveys.find(s => s.id === surveyId));
+    setResponses(mockResponses.filter(r => r.surveyId === surveyId));
   }, [surveyId]);
 
 
@@ -189,4 +190,3 @@ export default function ResultsPage() {
     
     return <ResultsClientView />;
 }
-

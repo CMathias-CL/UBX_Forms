@@ -122,26 +122,17 @@ function EditorClientView() {
 
   useEffect(() => {
     const allSurveys = getSurveys();
-    let surveyToLoad = allSurveys.find(s => s.id === surveyId);
-
-    if (!surveyToLoad) {
-        surveyToLoad = {
-            id: surveyId,
-            title: "Encuesta Sin Título",
-            description: "Por favor, complete esta encuesta.",
-            questions: [],
-            uniqueResponse: true,
-        };
-        const newSurveys = [...allSurveys, surveyToLoad];
-        saveSurveys(newSurveys);
-    }
+    const surveyToLoad = allSurveys.find(s => s.id === surveyId);
     
-    setSurvey(surveyToLoad);
-
-    if (surveyToLoad.questions.length > 0) {
-        setSelectedQuestionId(surveyToLoad.questions[0].id);
+    if (surveyToLoad) {
+        setSurvey(surveyToLoad);
+        if (surveyToLoad.questions.length > 0 && !selectedQuestionId) {
+            setSelectedQuestionId(surveyToLoad.questions[0].id);
+        }
+    } else {
+        router.push('/'); // Redirect if survey not found
     }
-  }, [surveyId]);
+  }, [surveyId, router, selectedQuestionId]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
