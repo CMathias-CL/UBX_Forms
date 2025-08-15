@@ -237,7 +237,7 @@ export default function SurveyPage() {
   const { toast } = useToast();
   const surveyId = params.surveyId as string;
 
-  const [survey, setSurvey] = useState<Survey | null | undefined>(null);
+  const [survey, setSurvey] = useState<Survey | null | undefined>(null); // null means loading, undefined means not found
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [isAnimatingOut, setIsAnimatingOut] = useState(false);
@@ -247,7 +247,7 @@ export default function SurveyPage() {
     if (surveyId) {
         const allSurveys = getSurveys();
         const loadedSurvey = allSurveys.find(s => s.id === surveyId);
-        setSurvey(loadedSurvey); // This will be Survey or undefined
+        setSurvey(loadedSurvey); 
 
         if (loadedSurvey?.uniqueResponse) {
             const submitted = localStorage.getItem(`submitted_${surveyId}`);
