@@ -237,7 +237,7 @@ export default function SurveyPage() {
   const { toast } = useToast();
   const surveyId = params.surveyId as string;
 
-  const [survey, setSurvey] = useState<Survey | undefined>(undefined);
+  const [survey, setSurvey] = useState<Survey | undefined | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -246,18 +246,22 @@ export default function SurveyPage() {
   
   useEffect(() => {
     // This effect runs once on component mount on the client side.
-    if (surveyId) {
-        const allSurveys = getSurveys();
-        const loadedSurvey = allSurveys.find(s => s.id === surveyId);
-        setSurvey(loadedSurvey); 
+    if (!surveyId) {
+        setIsLoading(false);
+        return;
+    }
 
-        if (loadedSurvey?.uniqueResponse) {
-            const submitted = localStorage.getItem(`submitted_${surveyId}`);
-            if (submitted) {
-                setHasSubmitted(true);
-            }
+    const allSurveys = getSurveys();
+    const loadedSurvey = allSurveys.find(s => s.id === surveyId);
+    setSurvey(loadedSurvey); 
+
+    if (loadedSurvey?.uniqueResponse) {
+        const submitted = localStorage.getItem(`submitted_${surveyId}`);
+        if (submitted) {
+            setHasSubmitted(true);
         }
     }
+    
     setIsLoading(false);
   }, [surveyId]);
 
@@ -368,7 +372,7 @@ export default function SurveyPage() {
     );
   }
 
-  if (!survey) {
+  if (survey === undefined) {
      return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card>
@@ -400,7 +404,7 @@ export default function SurveyPage() {
     );
   }
 
-  if (!currentQuestion) {
+  if (!survey || !currentQuestion) {
      return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card>
@@ -457,3 +461,5 @@ export default function SurveyPage() {
     </div>
   );
 }
+
+    
