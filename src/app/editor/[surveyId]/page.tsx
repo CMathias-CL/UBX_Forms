@@ -132,12 +132,13 @@ export default function EditorPage() {
             questions: [],
             uniqueResponse: true,
         };
-        // Immediately save the new survey so it can be previewed
         const newSurveys = [...allSurveys, surveyToLoad];
         saveSurveys(newSurveys);
     }
+    
     setSurvey(surveyToLoad);
-    if (!selectedQuestionId && surveyToLoad.questions.length > 0) {
+
+    if (surveyToLoad && surveyToLoad.questions.length > 0 && !selectedQuestionId) {
         setSelectedQuestionId(surveyToLoad.questions[0]?.id);
     }
   }, [surveyId, selectedQuestionId]);
