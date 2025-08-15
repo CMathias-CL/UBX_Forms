@@ -129,7 +129,7 @@ export async function getResponses(surveyId: string): Promise<SurveyResponse[]> 
         return { 
             id: doc.id,
             ...data,
-            submittedAt: (data.submittedAt as Timestamp).toDate(),
+            submittedAt: (data.submittedAt as Timestamp).toDate().toISOString(),
          } as SurveyResponse
     });
     return responseList;

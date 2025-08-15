@@ -74,7 +74,7 @@ function ResultsClientView() {
     const headers = ["ID del Encuestado", "Fecha de Envío", ...survey.questions.map(q => q.title)];
     
     const rows = responses.map(response => {
-      const submittedAt = response.submittedAt instanceof Date ? response.submittedAt.toISOString() : new Date().toISOString();
+      const submittedAt = response.submittedAt; // It's already an ISO string
       const row: (string | number)[] = [response.respondentId, submittedAt];
       
       survey.questions.forEach(question => {
