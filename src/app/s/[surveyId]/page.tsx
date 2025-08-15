@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -236,7 +237,7 @@ export default function SurveyPage() {
   const { toast } = useToast();
   const surveyId = params.surveyId as string;
 
-  const [survey, setSurvey] = useState<Survey | undefined>();
+  const [survey, setSurvey] = useState<Survey | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [isAnimatingOut, setIsAnimatingOut] = useState(false);
@@ -246,61 +247,20 @@ export default function SurveyPage() {
   const totalQuestions = survey?.questions.length ?? 0;
 
   useEffect(() => {
-    const allSurveys = getSurveys();
-    const loadedSurvey = allSurveys.find(s => s.id === surveyId)
-    setSurvey(loadedSurvey);
-    if (loadedSurvey?.uniqueResponse) {
-      const submitted = localStorage.getItem(`submitted_${surveyId}`);
-      if (submitted) {
-        setHasSubmitted(true);
-      }
+    if (surveyId) {
+        const allSurveys = getSurveys();
+        const loadedSurvey = allSurveys.find(s => s.id === surveyId);
+        setSurvey(loadedSurvey || undefined);
+
+        if (loadedSurvey?.uniqueResponse) {
+            const submitted = localStorage.getItem(`submitted_${surveyId}`);
+            if (submitted) {
+                setHasSubmitted(true);
+            }
+        }
     }
   }, [surveyId]);
   
-  useEffect(() => {
-    const handleKeyPress = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && e.target instanceof HTMLElement && !['textarea', 'a', 'button'].includes(e.target.tagName.toLowerCase())) {
-        handleNext();
-      }
-    };
-    if (currentQuestion) {
-      window.addEventListener('keydown', handleKeyPress);
-    }
-    return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [currentQuestion, answers]);
-
-  
-  const handleAnswer = (value: any) => {
-    if (!currentQuestion) return;
-    const existingAnswerIndex = answers.findIndex(a => a.questionId === currentQuestion.id);
-    const newAnswers = [...answers];
-    if (existingAnswerIndex > -1) {
-      newAnswers[existingAnswerIndex] = { questionId: currentQuestion.id, value };
-    } else {
-      newAnswers.push({ questionId: currentQuestion.id, value });
-    }
-    setAnswers(newAnswers);
-  };
-  
-  const getCurrentValue = () => {
-    if (!currentQuestion) return undefined;
-    return answers.find(a => a.questionId === currentQuestion.id)?.value;
-  };
-
-  const finishSurvey = () => {
-    if (!survey) return;
-    setIsAnimatingOut(true);
-    setTimeout(() => {
-        if (survey.uniqueResponse) {
-          localStorage.setItem(`submitted_${surveyId}`, 'true');
-        }
-        console.log("Enviando respuestas para la encuesta:", surveyId, answers);
-        // Aquí se guardarían las respuestas en el backend.
-        // Por ahora, redirigimos a los resultados.
-        router.push(`/results/${surveyId}`);
-    }, 300);
-  };
-
   const handleNext = () => {
     if (!currentQuestion) return;
 
@@ -339,7 +299,52 @@ export default function SurveyPage() {
       finishSurvey();
     }
   };
+
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && e.target instanceof HTMLElement && !['textarea', 'a', 'button'].includes(e.target.tagName.toLowerCase())) {
+        handleNext();
+      }
+    };
+    if (currentQuestion) {
+      window.addEventListener('keydown', handleKeyPress);
+    }
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentQuestion, answers]);
+
   
+  const handleAnswer = (value: any) => {
+    if (!currentQuestion) return;
+    const existingAnswerIndex = answers.findIndex(a => a.questionId === currentQuestion.id);
+    const newAnswers = [...answers];
+    if (existingAnswerIndex > -1) {
+      newAnswers[existingAnswerIndex] = { questionId: currentQuestion.id, value };
+    } else {
+      newAnswers.push({ questionId: currentQuestion.id, value });
+    }
+    setAnswers(newAnswers);
+  };
+  
+  const getCurrentValue = () => {
+    if (!currentQuestion) return undefined;
+    return answers.find(a => a.questionId === currentQuestion.id)?.value;
+  };
+
+  const finishSurvey = () => {
+    if (!survey) return;
+    setIsAnimatingOut(true);
+    setTimeout(() => {
+        if (survey.uniqueResponse) {
+          localStorage.setItem(`submitted_${surveyId}`, 'true');
+        }
+        console.log("Enviando respuestas para la encuesta:", surveyId, answers);
+        // Aquí se guardarían las respuestas en el backend.
+        // Por ahora, redirigimos a los resultados.
+        router.push(`/results/${surveyId}`);
+    }, 300);
+  };
+
   const handlePrevious = () => {
     if (currentQuestionIndex > 0) {
       setIsAnimatingOut(true);
@@ -352,7 +357,15 @@ export default function SurveyPage() {
     }
   };
   
-  if (!survey) {
+  if (survey === null) {
+     return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        Cargando...
+      </div>
+    );
+  }
+
+  if (survey === undefined) {
      return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card>
