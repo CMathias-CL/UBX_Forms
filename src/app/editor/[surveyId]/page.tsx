@@ -124,12 +124,7 @@ function EditorClientView() {
     let allSurveys = getSurveys();
     let surveyToLoad = allSurveys.find(s => s.id === surveyId);
 
-    if (surveyToLoad) {
-      setSurvey(surveyToLoad);
-      if (surveyToLoad.questions.length > 0 && !selectedQuestionId) {
-        setSelectedQuestionId(surveyToLoad.questions[0].id);
-      }
-    } else {
+    if (!surveyToLoad) {
       // If survey doesn't exist, it's a new one. Create and save it.
       const newSurvey: Survey = {
         id: surveyId,
@@ -140,7 +135,13 @@ function EditorClientView() {
       };
       const updatedSurveys = [...allSurveys, newSurvey];
       saveSurveys(updatedSurveys);
-      setSurvey(newSurvey);
+      surveyToLoad = newSurvey;
+    }
+    
+    setSurvey(surveyToLoad);
+    if (surveyToLoad.questions.length > 0 && !selectedQuestionId) {
+      setSelectedQuestionId(surveyToLoad.questions[0].id);
+    } else {
       setSelectedQuestionId(null);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

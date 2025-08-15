@@ -237,7 +237,7 @@ function SurveyClientView() {
   const { toast } = useToast();
   const surveyId = params.surveyId as string;
 
-  const [survey, setSurvey] = useState<Survey | undefined | null>(null);
+  const [survey, setSurvey] = useState<Survey | undefined | null>(undefined);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [isAnimatingOut, setIsAnimatingOut] = useState(false);
@@ -256,7 +256,7 @@ function SurveyClientView() {
           }
       }
     } else {
-        setSurvey(undefined);
+        setSurvey(null); // Explicitly set to null if not found
     }
   }, [surveyId]);
 
@@ -359,7 +359,7 @@ function SurveyClientView() {
     }
   };
   
-  if (survey === null) {
+  if (survey === undefined) {
      return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         Cargando...
@@ -383,7 +383,7 @@ function SurveyClientView() {
     );
   }
 
-  if (survey === undefined) {
+  if (survey === null) {
      return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card>

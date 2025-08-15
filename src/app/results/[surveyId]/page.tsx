@@ -33,7 +33,7 @@ function ResultsClientView() {
       <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
         <h1 className="text-2xl font-bold mb-4">Encuesta No Encontrada</h1>
         <p className="text-muted-foreground mb-8">
-          La encuesta que buscas no existe.
+          La encuesta que buscas no existe o ha sido eliminada.
         </p>
         <Button asChild>
           <Link href="/">

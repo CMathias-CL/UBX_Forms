@@ -26,8 +26,6 @@ function DashboardClientView() {
 
   const handleCreateNew = () => {
     const newSurveyId = `survey-${Date.now()}`;
-    // We just navigate to the editor with a new ID.
-    // The editor page will handle the creation logic.
     router.push(`/editor/${newSurveyId}`);
   };
 
