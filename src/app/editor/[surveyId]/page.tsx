@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { PlusCircle, Trash2, GripVertical, Eye, Save, Share2, ArrowLeft } from "lucide-react";
 import type { Question, Survey } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -123,14 +123,14 @@ export default function EditorPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    async function fetchSurvey() {
+    async function fetchSurveyData() {
         if (!surveyId) return;
         setLoading(true);
         try {
             const surveyData = await getSurvey(surveyId);
             if (surveyData) {
                 setSurvey(surveyData);
-                if (surveyData.questions.length > 0 && !selectedQuestionId) {
+                if (surveyData.questions.length > 0) {
                     setSelectedQuestionId(surveyData.questions[0].id);
                 }
             } else {
@@ -144,8 +144,8 @@ export default function EditorPage() {
             setLoading(false);
         }
     }
-    fetchSurvey();
-  }, [surveyId, router, toast, selectedQuestionId]);
+    fetchSurveyData();
+  }, [surveyId, router, toast]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
@@ -305,7 +305,7 @@ export default function EditorPage() {
                         <Label htmlFor="unique-response">Una respuesta por persona</Label>
                         <Switch 
                             id="unique-response" 
-                            checked={survey.uniqueResponse}
+                            checked={survey.uniqueResponse ?? true}
                             onCheckedChange={c => handleSurveyChange('uniqueResponse', c)}
                         />
                     </div>
