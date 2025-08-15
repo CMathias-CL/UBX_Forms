@@ -136,7 +136,7 @@ export default function EditorPage() {
     if (!selectedQuestionId && loadedSurvey.questions.length > 0) {
         setSelectedQuestionId(loadedSurvey.questions[0]?.id);
     }
-  }, [surveyId, selectedQuestionId, newSurveyTemplate]);
+  }, [surveyId]);
 
   if (!survey) {
       return (
