@@ -102,14 +102,18 @@ export default function DashboardPage() {
         setIsClient(true);
     }, []);
 
-    return isClient ? <DashboardClientView /> : (
-         <div className="flex flex-col min-h-screen bg-secondary/50">
-            <header className="p-4 flex justify-between items-center bg-background border-b">
-                <Logo />
-            </header>
-             <main className="flex-grow p-4 md:p-8 text-center">
-                <h1 className="text-3xl font-headline font-bold">Cargando...</h1>
-            </main>
-        </div>
-    );
+    if (!isClient) {
+        return (
+             <div className="flex flex-col min-h-screen bg-secondary/50">
+                <header className="p-4 flex justify-between items-center bg-background border-b">
+                    <Logo />
+                </header>
+                 <main className="flex-grow p-4 md:p-8 text-center">
+                    <h1 className="text-3xl font-headline font-bold">Cargando...</h1>
+                </main>
+            </div>
+        );
+    }
+    
+    return <DashboardClientView />;
 }

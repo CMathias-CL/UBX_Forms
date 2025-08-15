@@ -110,8 +110,7 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
   );
 };
 
-
-export default function EditorPage() {
+function EditorClientView() {
   const params = useParams();
   const router = useRouter();
   const surveyId = params.surveyId as string;
@@ -139,13 +138,10 @@ export default function EditorPage() {
     
     setSurvey(surveyToLoad);
 
-    if (surveyToLoad.questions.length > 0) {
+    if (surveyToLoad.questions.length > 0 && !selectedQuestionId) {
         setSelectedQuestionId(surveyToLoad.questions[0].id);
-    } else {
-        setSelectedQuestionId(null);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surveyId]);
+  }, [surveyId, selectedQuestionId]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
@@ -331,4 +327,22 @@ export default function EditorPage() {
       </div>
     </>
   );
+}
+
+export default function EditorPage() {
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
+
+    if (!isClient) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
+                <h1 className="text-2xl font-bold mb-4">Cargando Editor...</h1>
+            </div>
+        );
+    }
+    
+    return <EditorClientView />;
 }

@@ -470,5 +470,3 @@ export default function SurveyPage() {
 
     return <SurveyClientView />;
 }
-
-    
