@@ -34,6 +34,8 @@ export interface Survey {
   createdAt: string; 
 }
 
+export type SurveyUpdateData = Omit<Survey, 'id' | 'createdAt'>;
+
 export interface YesNoValue {
     answer: 'Sí' | 'No' | '';
     comment?: string;

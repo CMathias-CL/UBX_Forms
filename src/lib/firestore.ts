@@ -3,7 +3,7 @@
 
 import { db } from '@/lib/firebase';
 import { collection, doc, addDoc, getDocs, getDoc, updateDoc, deleteDoc, query, where, Timestamp } from 'firebase/firestore';
-import type { Survey, SurveyResponse } from './types';
+import type { Survey, SurveyResponse, SurveyUpdateData } from './types';
 
 // --- Survey Functions ---
 
@@ -69,11 +69,8 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
  * @param surveyData - The partial survey data to update.
  * @returns A promise that resolves when the update is complete.
  */
-export async function updateSurvey(surveyId: string, surveyData: Partial<Omit<Survey, 'id' | 'createdAt'>>): Promise<void> {
+export async function updateSurvey(surveyId: string, surveyData: SurveyUpdateData): Promise<void> {
     const surveyRef = doc(db, 'surveys', surveyId);
-    // Directly pass the surveyData object. Firestore handles undefined fields correctly.
-    // The previous JSON.parse(JSON.stringify(...)) was stripping out undefined fields,
-    // which caused issues when optional fields like `description` were empty.
     await updateDoc(surveyRef, surveyData);
 }
 
