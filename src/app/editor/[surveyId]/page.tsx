@@ -64,7 +64,7 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
         </div>
         <div className="space-y-2">
           <Label htmlFor="q-desc">Descripción (opcional)</Label>
-          <Textarea id="q-desc" value={localQuestion.description} onChange={e => handleFieldChange('description', e.target.value)} />
+          <Textarea id="q-desc" value={localQuestion.description || ''} onChange={e => handleFieldChange('description', e.target.value)} />
         </div>
         <div className="space-y-2">
             <Label htmlFor="q-type">Tipo de Pregunta</Label>
@@ -145,7 +145,7 @@ export default function EditorPage() {
         }
     }
     fetchSurvey();
-  }, [surveyId, router, toast]);
+  }, [surveyId, router, toast, selectedQuestionId]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
@@ -230,7 +230,7 @@ export default function EditorPage() {
   }
 
   const selectedQuestion = survey.questions.find(q => q.id === selectedQuestionId);
-  const shareLink = `${window.location.origin}/s/${survey.id}`;
+  const shareLink = typeof window !== 'undefined' ? `${window.location.origin}/s/${survey.id}` : '';
 
   return (
     <>
@@ -332,3 +332,5 @@ export default function EditorPage() {
     </>
   );
 }
+
+    
