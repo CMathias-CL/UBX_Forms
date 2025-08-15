@@ -1,3 +1,4 @@
+
 // src/lib/firestore.ts
 'use server';
 
@@ -71,7 +72,12 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
  */
 export async function updateSurvey(surveyId: string, surveyData: Partial<Omit<Survey, 'id' | 'createdAt'>>): Promise<void> {
     const surveyRef = doc(db, 'surveys', surveyId);
-    await updateDoc(surveyRef, surveyData);
+    // Ensure questions are plain objects
+    const dataToUpdate = {
+        ...surveyData,
+        questions: surveyData.questions ? JSON.parse(JSON.stringify(surveyData.questions)) : [],
+    };
+    await updateDoc(surveyRef, dataToUpdate);
 }
 
 
