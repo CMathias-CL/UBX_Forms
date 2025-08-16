@@ -29,8 +29,8 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
 
   const handleFieldChange = (field: keyof Question, value: any) => {
     const updatedQuestion = { ...localQuestion, [field]: value };
-    // Only notify the parent. The parent will update the state,
-    // and the new state will flow down through props, triggering the useEffect.
+    // DO NOT update local state directly. Let the parent handle it.
+    // This creates a unidirectional data flow and prevents race conditions.
     onUpdate(updatedQuestion);
   };
 
@@ -133,6 +133,8 @@ export default function EditorPage() {
                 setSurvey(surveyData);
                 if (surveyData.questions.length > 0 && !selectedQuestionId) {
                     setSelectedQuestionId(surveyData.questions[0].id);
+                } else if (surveyData.questions.length === 0) {
+                    setSelectedQuestionId(null);
                 }
             } else {
                 toast({ title: "Error", description: "Encuesta no encontrada.", variant: "destructive" });
@@ -146,7 +148,7 @@ export default function EditorPage() {
         }
     }
     fetchSurveyData();
-  }, [surveyId, router, toast]);
+  }, [surveyId]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
