@@ -235,7 +235,7 @@ export default function EditorPage() {
     });
   };
 
-  const handleSurveyChange = (field: 'title' | 'description' | 'theme', value: any) => {
+  const handleSurveyChange = (field: 'title' | 'description' | 'theme' | 'backgroundImage', value: any) => {
     setSurvey(prev => prev && ({ ...prev, [field]: value }));
   };
   
@@ -252,6 +252,7 @@ export default function EditorPage() {
              uniqueResponse: survey.uniqueResponse || false,
              questions: JSON.parse(JSON.stringify(survey.questions)),
              theme: survey.theme || 'modern',
+             backgroundImage: survey.backgroundImage,
          };
          await updateSurvey(survey.id, surveyDataForUpdate);
          toast({
@@ -420,6 +421,16 @@ export default function EditorPage() {
                         ))}
                     </div>
                  </div>
+                 {survey.theme === 'scenic' && (
+                    <div className="space-y-2 pt-4 border-t">
+                        <Label>Imagen de Fondo (URL)</Label>
+                        <Input 
+                            value={survey.backgroundImage || ''}
+                            onChange={(e) => handleSurveyChange('backgroundImage', e.target.value)}
+                            placeholder="https://images.unsplash.com/..."
+                        />
+                    </div>
+                  )}
               </CardContent>
           </Card>
         </div>

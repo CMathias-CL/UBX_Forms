@@ -470,7 +470,7 @@ export default function SurveyPage() {
         style={{ 
             fontFamily: `var(--font-body)`,
             '--radius': `var(--radius)`,
-            backgroundImage: isScenic ? 'url(https://placehold.co/1920x1080.png)' : 'none',
+            backgroundImage: isScenic ? `url(${survey.backgroundImage || 'https://placehold.co/1920x1080.png'})` : 'none',
         } as React.CSSProperties}
     >
         <div className={cn(isScenic && "absolute inset-0 bg-black/30 backdrop-blur-sm")}></div>
