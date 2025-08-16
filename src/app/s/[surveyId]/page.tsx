@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import Logo from "@/components/logo";
 import { cn } from "@/lib/utils";
-import { getSurvey, addResponse, hasUserSubmitted } from "@/lib/firestore";
+import { getSurvey, addResponse, hasUserSubmitted } from "@/lib/firebase";
 import { nanoid } from 'nanoid';
 
 const StarRating = ({ value, onChange }: { value: number; onChange: (value: number) => void }) => {

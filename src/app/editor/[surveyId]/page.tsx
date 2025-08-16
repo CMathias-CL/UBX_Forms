@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { ShareLinkDialog } from "@/components/survey/share-link-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useParams, useRouter } from "next/navigation";
-import { getSurvey, updateSurvey } from "@/lib/firestore";
+import { getSurvey, updateSurvey } from "@/lib/firebase";
 import { nanoid } from 'nanoid';
 
 // Question Type Icons
@@ -61,7 +61,6 @@ const QuestionEditor = ({ question, onUpdate }: { question: Question; onUpdate: 
     
     const handleFieldChange = (field: keyof Question, value: any) => {
         const updatedQuestion = { ...localQuestion, [field]: value };
-        // DO NOT update local state directly, let it flow from props
         onUpdate(updatedQuestion);
     };
 
