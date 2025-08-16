@@ -423,11 +423,11 @@ export default function EditorPage() {
                  </div>
                  {survey.theme === 'scenic' && (
                     <div className="space-y-2 pt-4 border-t">
-                        <Label>Imagen de Fondo (URL)</Label>
+                        <Label>Imagen de Fondo (Data URI)</Label>
                         <Input 
                             value={survey.backgroundImage || ''}
                             onChange={(e) => handleSurveyChange('backgroundImage', e.target.value)}
-                            placeholder="https://images.unsplash.com/..."
+                            placeholder="data:image/png;base64,..."
                         />
                     </div>
                   )}
