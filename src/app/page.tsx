@@ -135,7 +135,7 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
           ))}
-           {surveys.length === 0 && (
+           {surveys.length === 0 && !loading && (
             <Card className="flex items-center justify-center border-dashed hover:border-primary hover:text-primary transition-all col-span-1 md:col-span-2 lg:col-span-3 min-h-[200px]">
                 <CardContent className="p-6 text-center">
                     <div className="flex flex-col items-center gap-2">

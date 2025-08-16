@@ -33,6 +33,16 @@ export interface Survey {
   createdAt: string; 
 }
 
+// This is the shape of the data that the client will send to the server for updates.
+// It's a subset of the Survey type, only including the fields that can be edited.
+export type SurveyUpdateData = {
+    title: string;
+    description: string;
+    uniqueResponse: boolean;
+    questions: Question[];
+};
+
+
 export interface YesNoValue {
     answer: 'Sí' | 'No' | '';
     comment?: string;

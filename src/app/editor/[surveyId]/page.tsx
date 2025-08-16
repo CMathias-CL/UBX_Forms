@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { PlusCircle, Trash2, GripVertical, Eye, Save, Share2, ArrowLeft, Settings, Type, List, CheckSquare, ChevronDown, Hash, Mail, UploadCloud, Star, Smile, ThumbsUp, Trash } from "lucide-react";
-import type { Question, Survey } from "@/lib/types";
+import type { Question, Survey, SurveyUpdateData } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -227,10 +227,10 @@ export default function EditorPage() {
      if (!survey) return;
      try {
          // Create a clean, serializable object for the server action.
-         const surveyDataForUpdate = {
+         const surveyDataForUpdate: SurveyUpdateData = {
              title: survey.title,
-             description: survey.description,
-             uniqueResponse: survey.uniqueResponse,
+             description: survey.description || '',
+             uniqueResponse: survey.uniqueResponse || false,
              // Deep-clone questions to ensure it's a plain array of objects
              questions: JSON.parse(JSON.stringify(survey.questions)),
          };
@@ -383,5 +383,3 @@ export default function EditorPage() {
     </>
   );
 }
-
-    

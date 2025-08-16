@@ -3,9 +3,9 @@
 
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, collection, doc, addDoc, getDocs, getDoc, updateDoc, deleteDoc, query, where, Timestamp } from 'firebase/firestore';
-import type { Survey, SurveyResponse, Answer, Question } from './types';
+import type { Survey, SurveyResponse, Answer, Question, SurveyUpdateData } from './types';
 
-// Your web app's Firebase configuration
+// Your web app's Firebase configuration - This is safe to be in server-code.
 const firebaseConfig = {
   projectId: "formflow-d26b7",
   appId: "1:841858662875:web:c6e26401d6bebdf3d6a7fe",
@@ -16,19 +16,20 @@ const firebaseConfig = {
   messagingSenderId: "841858662875"
 };
 
-// Initialize Firebase
-let app;
-if (!getApps().length) {
-  app = initializeApp(firebaseConfig);
-} else {
-  app = getApp();
-}
 
-const db = getFirestore(app);
+// Initialize Firebase
+function getFirebaseApp() {
+    if (getApps().length > 0) {
+        return getApp();
+    }
+    return initializeApp(firebaseConfig);
+}
 
 // --- Survey Functions ---
 
 export async function createSurvey(title: string): Promise<string> {
+  const app = getFirebaseApp();
+  const db = getFirestore(app);
   const newSurvey = {
     title,
     description: 'Una nueva encuesta lista para ser editada.',
@@ -41,13 +42,18 @@ export async function createSurvey(title: string): Promise<string> {
 }
 
 export async function getSurveys(): Promise<Survey[]> {
+    const app = getFirebaseApp();
+    const db = getFirestore(app);
     const surveysCollection = collection(db, 'surveys');
     const surveySnapshot = await getDocs(surveysCollection);
     const surveyList = surveySnapshot.docs.map(doc => {
       const data = doc.data();
       return { 
         id: doc.id, 
-        ...data,
+        title: data.title,
+        description: data.description,
+        questions: data.questions,
+        uniqueResponse: data.uniqueResponse,
         createdAt: (data.createdAt as Timestamp).toDate().toISOString(),
       } as Survey
     });
@@ -55,6 +61,8 @@ export async function getSurveys(): Promise<Survey[]> {
 }
 
 export async function getSurvey(surveyId: string): Promise<Survey | null> {
+    const app = getFirebaseApp();
+    const db = getFirestore(app);
     const docRef = doc(db, 'surveys', surveyId);
     const docSnap = await getDoc(docRef);
 
@@ -62,7 +70,10 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
         const data = docSnap.data();
         return { 
           id: docSnap.id, 
-          ...data,
+          title: data.title,
+          description: data.description,
+          questions: data.questions,
+          uniqueResponse: data.uniqueResponse,
           createdAt: (data.createdAt as Timestamp).toDate().toISOString(),
         } as Survey;
     } else {
@@ -71,28 +82,26 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
     }
 }
 
-// Type for the data expected from the client for an update.
-// Note it does not contain id or createdAt.
-type SurveyUpdateData = {
-    title: string;
-    description?: string;
-    uniqueResponse?: boolean;
-    questions: Question[];
-}
 
 export async function updateSurvey(surveyId: string, surveyData: SurveyUpdateData): Promise<void> {
     if (!surveyId) {
         throw new Error("Invalid surveyId provided for update.");
     }
+    const app = getFirebaseApp();
+    const db = getFirestore(app);
     const surveyRef = doc(db, 'surveys', surveyId);
     
-    // The incoming surveyData is already cleaned on the client.
+    // The data coming from the client is already a clean object.
     // We can use it directly.
     await updateDoc(surveyRef, surveyData);
 }
 
 export async function deleteSurvey(surveyId: string): Promise<void> {
+    const app = getFirebaseApp();
+    const db = getFirestore(app);
     await deleteDoc(doc(db, 'surveys', surveyId));
+    
+    // Delete associated responses
     const responsesQuery = query(collection(db, 'responses'), where('surveyId', '==', surveyId));
     const responseSnapshot = await getDocs(responsesQuery);
     
@@ -107,10 +116,12 @@ export async function deleteSurvey(surveyId: string): Promise<void> {
 // --- Response Functions ---
 
 export async function addResponse(surveyId: string, respondentId: string, answers: Answer[]): Promise<string> {
+    const app = getFirebaseApp();
+    const db = getFirestore(app);
     const newResponse = {
         surveyId,
         respondentId,
-        answers: JSON.parse(JSON.stringify(answers)),
+        answers: JSON.parse(JSON.stringify(answers)), // Ensure answers are clean
         submittedAt: Timestamp.now(),
     };
     const docRef = await addDoc(collection(db, 'responses'), newResponse);
@@ -118,13 +129,17 @@ export async function addResponse(surveyId: string, respondentId: string, answer
 }
 
 export async function getResponses(surveyId: string): Promise<SurveyResponse[]> {
+    const app = getFirebaseApp();
+    const db = getFirestore(app);
     const q = query(collection(db, 'responses'), where('surveyId', '==', surveyId));
     const responseSnapshot = await getDocs(q);
     const responseList = responseSnapshot.docs.map(doc => {
         const data = doc.data();
         return { 
             id: doc.id,
-            ...data,
+            surveyId: data.surveyId,
+            respondentId: data.respondentId,
+            answers: data.answers,
             submittedAt: (data.submittedAt as Timestamp).toDate().toISOString(),
          } as SurveyResponse
     });
@@ -132,6 +147,8 @@ export async function getResponses(surveyId: string): Promise<SurveyResponse[]> 
 }
 
 export async function hasUserSubmitted(surveyId: string, respondentId: string): Promise<boolean> {
+  const app = getFirebaseApp();
+  const db = getFirestore(app);
   const q = query(
     collection(db, 'responses'),
     where('surveyId', '==', surveyId),
@@ -140,5 +157,3 @@ export async function hasUserSubmitted(surveyId: string, respondentId: string): 
   const responseSnapshot = await getDocs(q);
   return !responseSnapshot.empty;
 }
-
-    

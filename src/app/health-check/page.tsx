@@ -2,138 +2,60 @@
 "use client";
 
 import { useState } from 'react';
-import { db } from '@/lib/firebase';
-import { collection, doc, addDoc, getDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
-const TEST_COLLECTION = '_health_check';
-const TEST_DOC_ID_KEY = 'health_check_doc_id';
+// We will use a dummy create action just to test the server is reachable
+// The actual server actions are in `@/lib/actions`
+async function testServerAction(formData: FormData) {
+    'use server';
+    const text = formData.get('text') as string;
+    if (text) {
+        console.log("Server Action received:", text);
+        return { success: true, message: `Server received: '${text}'` };
+    }
+    return { success: false, message: "No text received" };
+}
+
 
 export default function HealthCheckPage() {
     const { toast } = useToast();
-    const [docId, setDocId] = useState<string | null>(
-        typeof window !== 'undefined' ? localStorage.getItem(TEST_DOC_ID_KEY) : null
-    );
     const [loading, setLoading] = useState(false);
     const [lastResult, setLastResult] = useState<any>(null);
 
-    const handleCreate = async () => {
+    const handleTestServerAction = async () => {
         setLoading(true);
         setLastResult(null);
         try {
-            const docRef = await addDoc(collection(db, TEST_COLLECTION), {
-                status: 'created',
-                createdAt: serverTimestamp(),
-                message: 'Health check document created successfully.'
-            });
-            setDocId(docRef.id);
-            localStorage.setItem(TEST_DOC_ID_KEY, docRef.id);
-            setLastResult({ id: docRef.id, status: 'CREATED' });
-            toast({ title: 'Éxito', description: `Documento creado con ID: ${docRef.id}` });
-        } catch (error: any) {
-            console.error("Error creating document:", error);
-            setLastResult({ error: error.message });
-            toast({ title: 'Error de Creación', description: error.message, variant: 'destructive' });
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleRead = async () => {
-        if (!docId) {
-            toast({ title: 'Error', description: 'No hay ID de documento para leer. Crea uno primero.', variant: 'destructive' });
-            return;
-        }
-        setLoading(true);
-        setLastResult(null);
-        try {
-            const docRef = doc(db, TEST_COLLECTION, docId);
-            const docSnap = await getDoc(docRef);
-
-            if (docSnap.exists()) {
-                const data = docSnap.data();
-                setLastResult(data);
-                toast({ title: 'Éxito en Lectura', description: 'Documento leído correctamente.' });
+            const formData = new FormData();
+            formData.append('text', 'Hello Server!');
+            const result = await testServerAction(formData);
+            setLastResult(result);
+            if (result.success) {
+                toast({ title: 'Éxito', description: result.message });
             } else {
-                 setLastResult({ error: 'Document not found.' });
-                toast({ title: 'Error de Lectura', description: 'El documento no existe.', variant: 'destructive' });
+                 toast({ title: 'Error', description: result.message, variant: 'destructive' });
             }
         } catch (error: any) {
-            console.error("Error reading document:", error);
+            console.error("Error testing server action:", error);
             setLastResult({ error: error.message });
-            toast({ title: 'Error de Lectura', description: error.message, variant: 'destructive' });
+            toast({ title: 'Error de Conexión', description: error.message, variant: 'destructive' });
         } finally {
             setLoading(false);
         }
     };
 
-    const handleUpdate = async () => {
-        if (!docId) {
-            toast({ title: 'Error', description: 'No hay ID de documento para actualizar. Crea uno primero.', variant: 'destructive' });
-            return;
-        }
-        setLoading(true);
-        setLastResult(null);
-        try {
-            const docRef = doc(db, TEST_COLLECTION, docId);
-            await updateDoc(docRef, {
-                status: 'updated',
-                updatedAt: serverTimestamp(),
-                randomNumber: Math.random()
-            });
-            setLastResult({ id: docId, status: 'UPDATED' });
-            toast({ title: 'Éxito en Actualización', description: `Documento ${docId} actualizado.` });
-        } catch (error: any) {
-            console.error("Error updating document:", error);
-             setLastResult({ error: error.message });
-            toast({ title: 'Error de Actualización', description: error.message, variant: 'destructive' });
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleDelete = async () => {
-        if (!docId) {
-            toast({ title: 'Error', description: 'No hay ID de documento para eliminar. Crea uno primero.', variant: 'destructive' });
-            return;
-        }
-        if (!window.confirm(`¿Seguro que quieres eliminar el documento de prueba ${docId}?`)) return;
-
-        setLoading(true);
-        setLastResult(null);
-        try {
-            const docRef = doc(db, TEST_COLLECTION, docId);
-            await deleteDoc(docRef);
-            setLastResult({ id: docId, status: 'DELETED' });
-            toast({ title: 'Éxito en Eliminación', description: `Documento ${docId} eliminado.` });
-            localStorage.removeItem(TEST_DOC_ID_KEY);
-            setDocId(null);
-        } catch (error: any) {
-            console.error("Error deleting document:", error);
-            setLastResult({ error: error.message });
-            toast({ title: 'Error de Eliminación', description: error.message, variant: 'destructive' });
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const formatTimestamp = (ts: Timestamp | undefined) => {
-        if (!ts) return 'N/A';
-        return new Date(ts.seconds * 1000).toLocaleString();
-    }
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-secondary/50 p-4">
             <Card className="w-full max-w-2xl">
                 <CardHeader>
-                    <CardTitle>Diagnóstico de Base de Datos Firestore</CardTitle>
+                    <CardTitle>Diagnóstico del Servidor</CardTitle>
                     <CardDescription>
-                        Esta página realiza pruebas básicas de CRUD (Crear, Leer, Actualizar, Eliminar) para verificar la conexión y los permisos con Firestore.
-                        El ID del documento de prueba se guarda en el almacenamiento local de tu navegador.
+                       Esta página realiza una prueba básica para verificar que el cliente puede comunicarse con el servidor utilizando Next.js Server Actions. Si esto funciona, el problema de la base de datos es probable que esté en la lógica de las acciones del servidor en `lib/actions.ts`.
                     </CardDescription>
                      <div className="pt-4">
                         <Button variant="outline" asChild>
@@ -146,15 +68,12 @@ export default function HealthCheckPage() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="p-4 border rounded-lg bg-secondary">
-                        <h3 className="font-semibold">Documento de Prueba Actual:</h3>
-                        <p className="text-sm font-mono break-words">{docId || 'Ninguno. Crea un documento para empezar.'}</p>
+                        <h3 className="font-semibold">Prueba de Acción del Servidor:</h3>
+                        <p className="text-sm break-words">Haz clic en el botón de abajo para enviar un mensaje simple a una Server Action de prueba.</p>
                     </div>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <Button onClick={handleCreate} disabled={loading}>Crear</Button>
-                        <Button onClick={handleRead} disabled={loading || !docId}>Leer</Button>
-                        <Button onClick={handleUpdate} disabled={loading || !docId}>Actualizar</Button>
-                        <Button variant="destructive" onClick={handleDelete} disabled={loading || !docId}>Eliminar</Button>
+                    <div className="grid grid-cols-1">
+                        <Button onClick={handleTestServerAction} disabled={loading}>Probar Conexión con el Servidor</Button>
                     </div>
 
                     {loading && <div className="text-center p-4">Realizando operación...</div>}
@@ -163,12 +82,7 @@ export default function HealthCheckPage() {
                         <div className="p-4 border rounded-lg bg-background">
                              <h3 className="font-semibold mb-2">Último Resultado:</h3>
                              <pre className="text-sm bg-muted p-2 rounded-md overflow-x-auto">
-                                {JSON.stringify(lastResult, (key, value) => {
-                                    if (value && value.seconds !== undefined) {
-                                        return formatTimestamp(value);
-                                    }
-                                    return value;
-                                }, 2)}
+                                {JSON.stringify(lastResult, null, 2)}
                              </pre>
                         </div>
                     )}
@@ -177,5 +91,3 @@ export default function HealthCheckPage() {
         </div>
     );
 }
-
-    

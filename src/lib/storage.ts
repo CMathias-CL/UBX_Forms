@@ -1,3 +1,4 @@
+
 // This is a temporary storage for demo purposes if firestore fails
 import type { Survey } from './types';
 
