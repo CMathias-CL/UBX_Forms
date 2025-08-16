@@ -1,0 +1,32 @@
+[
+  {
+    "id": "iLGpCou2iFLLhcPfqFEwA",
+    "title": "Encuesta Sin Título",
+    "description": "A new survey ready to be edited.",
+    "questions": [
+      {
+        "id": "q-bRdjKfnp",
+        "title": "Pregunta 1",
+        "description": "",
+        "type": "long-text",
+        "required": true
+      },
+      {
+        "id": "q-yVsmaNvs",
+        "title": "Pregunta 2",
+        "description": "",
+        "type": "file-upload",
+        "required": false
+      },
+      {
+        "id": "q-03Stw__3",
+        "title": "Pregunta 3",
+        "description": "",
+        "type": "satisfaction-rating",
+        "required": false
+      }
+    ],
+    "uniqueResponse": true,
+    "createdAt": "2025-08-16T20:51:40.921Z"
+  }
+]

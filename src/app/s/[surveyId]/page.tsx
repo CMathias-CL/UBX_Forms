@@ -454,7 +454,7 @@ export default function SurveyPage() {
             </div>
             <CardTitle>¡Encuesta Completa!</CardTitle>
             <CardDescription>Gracias por tus comentarios.</CardDescription>
-          </Header>
+          </CardHeader>
         </Card>
       </div>
     );
