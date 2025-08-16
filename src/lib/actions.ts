@@ -1,11 +1,11 @@
 
-"use client";
+'use server';
 
-import { initializeApp, getApp, getApps } from 'firebase/app';
+import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, collection, doc, addDoc, getDocs, getDoc, updateDoc, deleteDoc, query, where, Timestamp } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
 import type { Survey, SurveyResponse, Answer } from './types';
 
+// Your web app's Firebase configuration
 const firebaseConfig = {
   projectId: "formflow-d26b7",
   appId: "1:841858662875:web:c6e26401d6bebdf3d6a7fe",
@@ -16,15 +16,15 @@ const firebaseConfig = {
   messagingSenderId: "841858662875"
 };
 
-// Robust initialization
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+// Initialize Firebase
+let app;
+if (!getApps().length) {
+  app = initializeApp(firebaseConfig);
+} else {
+  app = getApp();
+}
+
 const db = getFirestore(app);
-const storage = getStorage(app);
-
-export { app, db, storage };
-
-
-// --- ALL DATABASE FUNCTIONS ARE CONSOLIDATED HERE ---
 
 // --- Survey Functions ---
 
@@ -78,10 +78,12 @@ export async function updateSurvey(surveyId: string, surveyData: Partial<Survey>
     const surveyRef = doc(db, 'surveys', surveyId);
     
     // Create a clean, serializable object for Firestore.
-    const dataToUpdate: any = {
+    // This is crucial to prevent sending non-serializable data like undefined.
+    const dataToUpdate = {
         title: surveyData.title,
         description: surveyData.description,
         uniqueResponse: surveyData.uniqueResponse,
+        // Deep copy/sanitize questions to ensure they are plain objects
         questions: JSON.parse(JSON.stringify(surveyData.questions || [])),
     };
 
@@ -107,7 +109,7 @@ export async function addResponse(surveyId: string, respondentId: string, answer
     const newResponse = {
         surveyId,
         respondentId,
-        answers,
+        answers: JSON.parse(JSON.stringify(answers)),
         submittedAt: Timestamp.now(),
     };
     const docRef = await addDoc(collection(db, 'responses'), newResponse);
@@ -137,4 +139,3 @@ export async function hasUserSubmitted(surveyId: string, respondentId: string): 
   const responseSnapshot = await getDocs(q);
   return !responseSnapshot.empty;
 }
-

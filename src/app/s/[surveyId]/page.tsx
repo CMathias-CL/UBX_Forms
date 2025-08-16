@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import Logo from "@/components/logo";
 import { cn } from "@/lib/utils";
-import { getSurvey, addResponse, hasUserSubmitted } from "@/lib/firebase";
+import { getSurvey, addResponse, hasUserSubmitted } from "@/lib/actions";
 import { nanoid } from 'nanoid';
 
 const StarRating = ({ value, onChange }: { value: number; onChange: (value: number) => void }) => {
@@ -454,7 +454,7 @@ export default function SurveyPage() {
             </div>
             <CardTitle>¡Encuesta Completa!</CardTitle>
             <CardDescription>Gracias por tus comentarios.</CardDescription>
-          </CardHeader>
+          </Header>
         </Card>
       </div>
     );

@@ -10,7 +10,7 @@ import Logo from "@/components/logo";
 import Link from "next/link";
 import { SatisfactionValue, YesNoValue, Survey, SurveyResponse } from "@/lib/types";
 import { useEffect, useState, useCallback } from "react";
-import { getSurvey, getResponses } from "@/lib/firebase";
+import { getSurvey, getResponses } from "@/lib/actions";
 import { format } from 'date-fns';
 
 export default function ResultsPage() {

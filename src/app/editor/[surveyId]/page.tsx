@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { ShareLinkDialog } from "@/components/survey/share-link-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useParams, useRouter } from "next/navigation";
-import { getSurvey, updateSurvey } from "@/lib/firebase";
+import { getSurvey, updateSurvey } from "@/lib/actions";
 import { nanoid } from 'nanoid';
 
 // Question Type Icons

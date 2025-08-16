@@ -9,7 +9,7 @@ import Logo from "@/components/logo";
 import type { Survey } from "@/lib/types";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getSurveys, createSurvey, deleteSurvey, getResponses } from "@/lib/firebase";
+import { getSurveys, createSurvey, deleteSurvey, getResponses } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
