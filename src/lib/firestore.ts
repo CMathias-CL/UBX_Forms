@@ -1,8 +1,9 @@
 // src/lib/firestore.ts
 "use client";
 
-import { getFirestore, collection, doc, addDoc, getDocs, getDoc, updateDoc, deleteDoc, query, where, Timestamp } from 'firebase/firestore';
+import { collection, doc, addDoc, getDocs, getDoc, updateDoc, deleteDoc, query, where, Timestamp } from 'firebase/firestore';
 import type { Survey, SurveyResponse, SurveyUpdateData } from './types';
+import { db } from './firebase'; // Import the initialized db instance
 
 // --- Survey Functions ---
 
@@ -12,7 +13,6 @@ import type { Survey, SurveyResponse, SurveyUpdateData } from './types';
  * @returns The ID of the newly created survey.
  */
 export async function createSurvey(title: string): Promise<string> {
-  const db = getFirestore();
   const newSurvey = {
     title,
     description: 'Una nueva encuesta lista para ser editada.',
@@ -29,7 +29,6 @@ export async function createSurvey(title: string): Promise<string> {
  * @returns A promise that resolves to an array of surveys.
  */
 export async function getSurveys(): Promise<Survey[]> {
-    const db = getFirestore();
     const surveysCollection = collection(db, 'surveys');
     const surveySnapshot = await getDocs(surveysCollection);
     const surveyList = surveySnapshot.docs.map(doc => {
@@ -49,7 +48,6 @@ export async function getSurveys(): Promise<Survey[]> {
  * @returns A promise that resolves to the survey object or null if not found.
  */
 export async function getSurvey(surveyId: string): Promise<Survey | null> {
-    const db = getFirestore();
     const docRef = doc(db, 'surveys', surveyId);
     const docSnap = await getDoc(docRef);
 
@@ -73,18 +71,18 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
  * @param surveyData - The survey data object from the client.
  */
 export async function updateSurvey(surveyId: string, surveyData: SurveyUpdateData): Promise<void> {
-    const db = getFirestore();
     if (!surveyId) {
         throw new Error("Invalid surveyId provided for update.");
     }
     const surveyRef = doc(db, 'surveys', surveyId);
     
     // Create a clean, serializable object for Firestore.
+    // This prevents sending fields like 'id' or 'createdAt' that shouldn't be updated.
     const dataToUpdate = {
         title: surveyData.title,
         description: surveyData.description,
         uniqueResponse: surveyData.uniqueResponse,
-        questions: JSON.parse(JSON.stringify(surveyData.questions)),
+        questions: JSON.parse(JSON.stringify(surveyData.questions)), // Deep copy to ensure serializability
     };
 
     await updateDoc(surveyRef, dataToUpdate);
@@ -96,7 +94,6 @@ export async function updateSurvey(surveyId: string, surveyData: SurveyUpdateDat
  * @param surveyId - The ID of the survey to delete.
  */
 export async function deleteSurvey(surveyId: string): Promise<void> {
-    const db = getFirestore();
     // Delete the survey
     await deleteDoc(doc(db, 'surveys', surveyId));
 
@@ -122,7 +119,6 @@ export async function deleteSurvey(surveyId: string): Promise<void> {
  * @returns The ID of the newly created response.
  */
 export async function addResponse(surveyId: string, respondentId: string, answers: SurveyResponse['answers']): Promise<string> {
-    const db = getFirestore();
     const newResponse = {
         surveyId,
         respondentId,
@@ -140,7 +136,6 @@ export async function addResponse(surveyId: string, respondentId: string, answer
  * @returns A promise that resolves to an array of responses.
  */
 export async function getResponses(surveyId: string): Promise<SurveyResponse[]> {
-    const db = getFirestore();
     const q = query(collection(db, 'responses'), where('surveyId', '==', surveyId));
     const responseSnapshot = await getDocs(q);
     const responseList = responseSnapshot.docs.map(doc => {
@@ -161,7 +156,6 @@ export async function getResponses(surveyId: string): Promise<SurveyResponse[]> 
  * @returns A promise that resolves to true if a response exists, false otherwise.
  */
 export async function hasUserSubmitted(surveyId: string, respondentId: string): Promise<boolean> {
-  const db = getFirestore();
   const q = query(
     collection(db, 'responses'),
     where('surveyId', '==', surveyId),

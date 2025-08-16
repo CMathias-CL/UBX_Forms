@@ -1,4 +1,6 @@
 // src/lib/firebase.ts
+"use client";
+
 import { initializeApp, getApp, getApps } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
