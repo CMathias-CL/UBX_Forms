@@ -159,5 +159,3 @@ export async function hasUserSubmitted(surveyId: string, respondentId: string): 
   const responseSnapshot = await getDocs(q);
   return !responseSnapshot.empty;
 }
-
-    
