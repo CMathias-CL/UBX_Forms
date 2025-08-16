@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { PlusCircle, Trash2, GripVertical, Eye, Save, Share2, ArrowLeft, Settings, Type, List, CheckSquare, ChevronDown, Hash, Mail, UploadCloud, Star, Smile, ThumbsUp, Trash } from "lucide-react";
+import { PlusCircle, Trash2, GripVertical, Eye, Save, Share2, ArrowLeft, Settings, Type, List, CheckSquare, ChevronDown, Hash, Mail, UploadCloud, Star, Smile, ThumbsUp, Trash, Palette } from "lucide-react";
 import type { Question, Survey, SurveyUpdateData } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,6 +45,13 @@ const questionTypeTranslations: Record<Question['type'], string> = {
   'satisfaction-rating': 'Calificación de Satisfacción',
   'yes-no': 'Sí/No',
 };
+
+const surveyThemes = {
+    modern: { name: 'Moderno', className: 'theme-modern' },
+    professional: { name: 'Profesional', className: 'theme-professional' },
+    playful: { name: 'Jovial', className: 'theme-playful' },
+};
+
 
 // Question List Item
 const QuestionListItem = ({ question, isSelected, onClick }: { question: Question; isSelected: boolean; onClick: () => void; }) => {
@@ -227,7 +234,7 @@ export default function EditorPage() {
     });
   };
 
-  const handleSurveyChange = (field: 'title' | 'description', value: any) => {
+  const handleSurveyChange = (field: 'title' | 'description' | 'theme', value: any) => {
     setSurvey(prev => prev && ({ ...prev, [field]: value }));
   };
   
@@ -243,6 +250,7 @@ export default function EditorPage() {
              description: survey.description || '',
              uniqueResponse: survey.uniqueResponse || false,
              questions: JSON.parse(JSON.stringify(survey.questions)),
+             theme: survey.theme || 'modern',
          };
          await updateSurvey(survey.id, surveyDataForUpdate);
          toast({
@@ -386,6 +394,31 @@ export default function EditorPage() {
                         onCheckedChange={(checked) => handleSettingsChange('uniqueResponse', checked)}
                     />
                  </div>
+                 <div className="space-y-4">
+                    <Label className="flex items-center gap-2"><Palette/> Tema Visual</Label>
+                     <div className="grid grid-cols-1 gap-2">
+                        {Object.entries(surveyThemes).map(([key, {name, className}]) => (
+                            <button
+                                key={key}
+                                onClick={() => handleSurveyChange('theme', key)}
+                                className={cn(
+                                    "p-2 border rounded-lg text-left transition-all",
+                                    (survey.theme || 'modern') === key ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'
+                                )}
+                            >
+                                <div className="font-semibold">{name}</div>
+                                <div className={cn("mt-2 p-4 rounded-md text-sm", className)}>
+                                    <div className="font-bold text-lg">Título de ejemplo</div>
+                                    <p className="opacity-80">Así se vería tu encuesta.</p>
+                                    <div className="mt-4 flex gap-2">
+                                        <div className="py-1 px-4 rounded-full bg-primary text-primary-foreground">Botón</div>
+                                        <div className="py-1 px-4 rounded-full bg-background text-foreground border">Botón</div>
+                                    </div>
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                 </div>
               </CardContent>
           </Card>
         </div>
@@ -393,7 +426,3 @@ export default function EditorPage() {
     </>
   );
 }
-
-    
-
-    

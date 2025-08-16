@@ -33,6 +33,9 @@ body {
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
+
+    --font-body: 'Inter', sans-serif;
+    --font-headline: 'Inter', sans-serif;
   }
   .dark {
     --background: 240 10% 3.9%;
@@ -59,6 +62,39 @@ body {
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
+  }
+
+  .theme-modern {
+    --background: 0 0% 96.1%;
+    --foreground: 240 10% 3.9%;
+    --primary: 217 89% 61%;
+    --primary-foreground: 0 0% 100%;
+    --border: 0 0% 89.8%;
+    --font-body: 'Inter', sans-serif;
+    --font-headline: 'Inter', sans-serif;
+    --radius: 0.5rem;
+  }
+
+  .theme-professional {
+    --background: 220 13% 95%; /* Light Gray */
+    --foreground: 220 15% 25%; /* Dark Blue-Gray */
+    --primary: 220 25% 45%; /* Muted Blue */
+    --primary-foreground: 0 0% 100%; /* White */
+    --border: 220 10% 85%;
+    --font-body: 'Georgia', serif;
+    --font-headline: 'Georgia', serif;
+    --radius: 0.25rem; /* Sharper corners */
+  }
+
+  .theme-playful {
+    --background: 35 100% 95%; /* Light Orange */
+    --foreground: 260 60% 20%; /* Dark Purple */
+    --primary: 340 85% 60%; /* Bright Pink */
+    --primary-foreground: 0 0% 100%; /* White */
+    --border: 340 80% 85%;
+    --font-body: 'Comic Sans MS', cursive, sans-serif; /* A playful font */
+    --font-headline: 'Comic Sans MS', cursive, sans-serif;
+    --radius: 1.5rem; /* Very rounded corners */
   }
 }
 

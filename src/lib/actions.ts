@@ -63,6 +63,7 @@ export async function createSurvey(title: string): Promise<string> {
         questions: [],
         uniqueResponse: true,
         createdAt: new Date().toISOString(),
+        theme: 'modern',
     };
     surveys.push(newSurvey);
     await fs.writeFile(getSurveysFilePath(), JSON.stringify(surveys, null, 2));

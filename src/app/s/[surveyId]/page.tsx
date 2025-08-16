@@ -456,10 +456,16 @@ export default function SurveyPage() {
       </div>
     );
   }
-
-
+  
+  const themeClass = `theme-${survey.theme || 'modern'}`;
+  
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-center bg-background p-4 transition-all duration-300">
+    <div className={cn("relative min-h-screen flex flex-col items-center justify-center bg-background p-4 transition-all duration-300", themeClass)}
+         style={{ 
+            fontFamily: `var(--font-body)`,
+            '--radius': `var(--radius)`
+         } as React.CSSProperties}
+    >
       <header className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center">
         <Logo />
         <Button variant="ghost" onClick={() => router.push('/')}>Salir de la Encuesta</Button>
@@ -471,7 +477,7 @@ export default function SurveyPage() {
             Pregunta {currentQuestionIndex + 1}
             <ArrowRight className="h-4 w-4" />
           </p>
-          <h1 className="text-3xl md:text-4xl font-headline font-bold mb-4">{currentQuestion.title}</h1>
+          <h1 className="text-3xl md:text-4xl font-headline font-bold mb-4" style={{fontFamily: `var(--font-headline)`}}>{currentQuestion.title}</h1>
           {currentQuestion.description && <p className="text-muted-foreground text-lg mb-8">{currentQuestion.description}</p>}
           
           <div className="min-h-[150px]">
@@ -499,5 +505,3 @@ export default function SurveyPage() {
     </div>
   );
 }
-
-    

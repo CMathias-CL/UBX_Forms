@@ -32,6 +32,7 @@ export interface Survey {
   questions: Question[];
   uniqueResponse?: boolean;
   createdAt: string; 
+  theme?: string;
 }
 
 // This is the shape of the data that the client will send to the server for updates.
@@ -41,6 +42,7 @@ export type SurveyUpdateData = {
     description: string;
     uniqueResponse: boolean;
     questions: Question[];
+    theme?: string;
 };
 
 

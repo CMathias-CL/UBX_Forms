@@ -40,10 +40,83 @@
   {
     "id": "ha3Cfc0oHaPBqBlxD1Qrr",
     "shortId": "PFAylbQB",
-    "title": "Encuesta Sin Título",
+    "title": "Encuesta 2",
     "description": "A new survey ready to be edited.",
-    "questions": [],
+    "questions": [
+      {
+        "id": "q-T2UgTQUi",
+        "title": "Pregunta 1",
+        "description": "",
+        "type": "star-rating",
+        "required": false
+      },
+      {
+        "id": "q-qWin3AF-",
+        "title": "Pregutnta 2",
+        "description": "",
+        "type": "dropdown",
+        "required": false,
+        "options": [
+          {
+            "id": "opt-wvg-",
+            "label": "a veces"
+          },
+          {
+            "id": "opt-dZjt",
+            "label": "siempre"
+          }
+        ]
+      }
+    ],
     "uniqueResponse": true,
     "createdAt": "2025-08-16T21:20:08.082Z"
+  },
+  {
+    "id": "ennSt0bqOnLtlQ4RvYlUk",
+    "shortId": "xtd8bDyS",
+    "title": "Encuesta Sin Título",
+    "description": "Esta es la mejor encuestas ass tralala tralala tralalaEsta es la mejor encuestas ass tralala tralala tralalaEsta es la mejor encuestas ass tralala tralala tralalaEsta es la mejor encuestas ass tralala tralala tralala",
+    "questions": [
+      {
+        "id": "q-hTKE7RIx",
+        "title": "Pregunta 8",
+        "description": "Esta es la mejor encuestas ass tralala tralala tralalaEsta es la mejor encuestas ass tralala tralala tralalaEsta es la mejor encuestas ass tralala tralala tralalaEsta es la mejor encuestas ass tralala tralala tralalaEsta es la mejor encuestas ass tralala tralala tralalaEsta es la mejor encuestas ass tralala tralala tralalaEsta es la mejor encuestas ass tralala tralala tralalaEsta es la mejor encuestas ass tralala tralala tralala",
+        "type": "short-text",
+        "required": false
+      }
+    ],
+    "uniqueResponse": true,
+    "createdAt": "2025-08-16T21:27:34.781Z"
+  },
+  {
+    "id": "Br4w0Zy_HYKi3wYhiBJEp",
+    "shortId": "See0XyLM",
+    "title": "Tralala",
+    "description": "A new survey ready to be edited.",
+    "questions": [
+      {
+        "id": "q-enQxSi8G",
+        "title": "dfggdfg 1",
+        "description": "",
+        "type": "multiple-choice",
+        "required": false,
+        "options": [
+          {
+            "id": "opt-cuot",
+            "label": "Opción 1"
+          },
+          {
+            "id": "opt-IvYk",
+            "label": "Opción 2"
+          },
+          {
+            "id": "opt-vTfO",
+            "label": "Opción 3"
+          }
+        ]
+      }
+    ],
+    "uniqueResponse": true,
+    "createdAt": "2025-08-16T21:29:21.395Z"
   }
 ]
