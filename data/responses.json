@@ -1,0 +1,20 @@
+[
+  {
+    "id": "355T3QAIi1RGYii1oYRQs",
+    "surveyId": "iLGpCou2iFLLhcPfqFEwA",
+    "respondentId": "x6rQUvsPpQI_Q0BoZCa9I",
+    "answers": [
+      {
+        "questionId": "q-bRdjKfnp",
+        "value": "hola"
+      },
+      {
+        "questionId": "q-03Stw__3",
+        "value": {
+          "rating": "Muy Satisfecho"
+        }
+      }
+    ],
+    "submittedAt": "2025-08-16T20:57:39.131Z"
+  }
+]
