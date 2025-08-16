@@ -102,8 +102,8 @@ export default function DashboardPage() {
           {surveys.map((survey) => (
             <Card key={survey.id} className="flex flex-col">
               <CardHeader>
-                <CardTitle className="font-headline">{survey.title}</CardTitle>
-                <CardDescription className="line-clamp-2 h-10">{survey.description}</CardDescription>
+                <CardTitle className="font-headline break-words">{survey.title}</CardTitle>
+                <CardDescription className="line-clamp-2 h-10 break-words">{survey.description}</CardDescription>
               </CardHeader>
               <CardContent className="flex-grow space-y-4">
                  <div className="flex items-center text-sm text-muted-foreground">

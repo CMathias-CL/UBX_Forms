@@ -292,7 +292,7 @@ export default function EditorPage() {
                     Vista Previa
                 </Link>
             </Button>
-            <Button variant="secondary" onClick={generateShortLink} disabled={!survey.shortId}>
+            <Button variant="secondary" onClick={generateShortLink}>
               <Share2 className="mr-2 h-4 w-4" />
               Compartir
             </Button>
