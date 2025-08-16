@@ -172,7 +172,7 @@ export default function EditorPage() {
             const surveyData = await getSurvey(surveyId);
             if (surveyData) {
                 setSurvey(surveyData);
-                if (!selectedQuestionId && surveyData.questions.length > 0) {
+                if (surveyData.questions.length > 0 && !selectedQuestionId) {
                     setSelectedQuestionId(surveyData.questions[0].id);
                 }
             } else {
@@ -187,7 +187,7 @@ export default function EditorPage() {
         }
     }
     fetchSurveyData();
-  }, [surveyId, router, toast, selectedQuestionId]);
+  }, [surveyId, router, toast]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
@@ -393,5 +393,7 @@ export default function EditorPage() {
     </>
   );
 }
+
+    
 
     
