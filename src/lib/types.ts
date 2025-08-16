@@ -26,6 +26,7 @@ export interface Question {
 
 export interface Survey {
   id: string;
+  shortId?: string;
   title: string;
   description?: string;
   questions: Question[];

@@ -226,12 +226,10 @@ export default function EditorPage() {
   const handleSave = async () => {
      if (!survey) return;
      try {
-         // Create a clean, serializable object for the server action.
          const surveyDataForUpdate: SurveyUpdateData = {
              title: survey.title,
              description: survey.description || '',
              uniqueResponse: survey.uniqueResponse || false,
-             // Deep-clone questions to ensure it's a plain array of objects
              questions: JSON.parse(JSON.stringify(survey.questions)),
          };
          await updateSurvey(survey.id, surveyDataForUpdate);
@@ -263,7 +261,7 @@ export default function EditorPage() {
   }
 
   const selectedQuestion = survey.questions.find(q => q.id === selectedQuestionId);
-  const shareLink = typeof window !== 'undefined' ? `${window.location.origin}/s/${survey.id}` : '';
+  const shareLink = typeof window !== 'undefined' && survey.shortId ? `${window.location.origin}/l/${survey.shortId}` : '';
 
   return (
     <>
@@ -294,7 +292,7 @@ export default function EditorPage() {
                     Vista Previa
                 </Link>
             </Button>
-            <Button variant="secondary" onClick={generateShortLink}>
+            <Button variant="secondary" onClick={generateShortLink} disabled={!survey.shortId}>
               <Share2 className="mr-2 h-4 w-4" />
               Compartir
             </Button>

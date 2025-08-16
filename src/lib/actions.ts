@@ -47,10 +47,17 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
     return survey || null;
 }
 
+export async function getSurveyByShortId(shortId: string): Promise<Survey | null> {
+    const surveys = await getSurveys();
+    const survey = surveys.find(s => s.shortId === shortId);
+    return survey || null;
+}
+
 export async function createSurvey(title: string): Promise<string> {
     const surveys = await getSurveys();
     const newSurvey: Survey = {
         id: nanoid(),
+        shortId: nanoid(8),
         title,
         description: 'A new survey ready to be edited.',
         questions: [],
@@ -74,11 +81,11 @@ export async function updateSurvey(surveyId: string, surveyData: SurveyUpdateDat
         throw new Error(`Survey with id ${surveyId} not found.`);
     }
 
-    // Preserve original creation date
+    // Preserve original creation date and ids
     const originalSurvey = surveys[surveyIndex];
     surveys[surveyIndex] = {
-        ...originalSurvey, // keeps original id and createdAt
-        ...surveyData,     // applies updates
+        ...originalSurvey,
+        ...surveyData,
     };
 
     await fs.writeFile(getSurveysFilePath(), JSON.stringify(surveys, null, 2));
