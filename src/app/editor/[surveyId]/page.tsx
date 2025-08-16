@@ -46,7 +46,7 @@ const QuestionListItem = ({ question, isSelected, onClick }: { question: Questio
     >
       <GripVertical className="h-5 w-5 text-muted-foreground" />
       <Icon className="h-5 w-5" />
-      <span className="flex-1 font-medium truncate">{question.title}</span>
+      <span className="flex-1 font-medium break-words">{question.title}</span>
     </div>
   );
 };
@@ -377,3 +377,5 @@ export default function EditorPage() {
     </>
   );
 }
+
+    
