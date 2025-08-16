@@ -3,7 +3,7 @@
 
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, collection, doc, addDoc, getDocs, getDoc, updateDoc, deleteDoc, query, where, Timestamp } from 'firebase/firestore';
-import type { Survey, SurveyResponse, Answer } from './types';
+import type { Survey, SurveyResponse, Answer, Question } from './types';
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -71,23 +71,24 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
     }
 }
 
-export async function updateSurvey(surveyId: string, surveyData: Partial<Survey>): Promise<void> {
+// Type for the data expected from the client for an update.
+// Note it does not contain id or createdAt.
+type SurveyUpdateData = {
+    title: string;
+    description?: string;
+    uniqueResponse?: boolean;
+    questions: Question[];
+}
+
+export async function updateSurvey(surveyId: string, surveyData: SurveyUpdateData): Promise<void> {
     if (!surveyId) {
         throw new Error("Invalid surveyId provided for update.");
     }
     const surveyRef = doc(db, 'surveys', surveyId);
     
-    // Create a clean, serializable object for Firestore.
-    // This is crucial to prevent sending non-serializable data like undefined.
-    const dataToUpdate = {
-        title: surveyData.title,
-        description: surveyData.description,
-        uniqueResponse: surveyData.uniqueResponse,
-        // Deep copy/sanitize questions to ensure they are plain objects
-        questions: JSON.parse(JSON.stringify(surveyData.questions || [])),
-    };
-
-    await updateDoc(surveyRef, dataToUpdate);
+    // The incoming surveyData is already cleaned on the client.
+    // We can use it directly.
+    await updateDoc(surveyRef, surveyData);
 }
 
 export async function deleteSurvey(surveyId: string): Promise<void> {
@@ -139,3 +140,5 @@ export async function hasUserSubmitted(surveyId: string, respondentId: string): 
   const responseSnapshot = await getDocs(q);
   return !responseSnapshot.empty;
 }
+
+    

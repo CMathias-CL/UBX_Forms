@@ -226,7 +226,15 @@ export default function EditorPage() {
   const handleSave = async () => {
      if (!survey) return;
      try {
-         await updateSurvey(survey.id, survey);
+         // Create a clean, serializable object for the server action.
+         const surveyDataForUpdate = {
+             title: survey.title,
+             description: survey.description,
+             uniqueResponse: survey.uniqueResponse,
+             // Deep-clone questions to ensure it's a plain array of objects
+             questions: JSON.parse(JSON.stringify(survey.questions)),
+         };
+         await updateSurvey(survey.id, surveyDataForUpdate);
          toast({
             title: "¡Encuesta Guardada!",
             description: "Tus cambios han sido guardados exitosamente.",
@@ -364,7 +372,7 @@ export default function EditorPage() {
                         <p className="text-xs text-muted-foreground">Limita a una respuesta por usuario.</p>
                     </div>
                     <Switch
-                        checked={survey.uniqueResponse}
+                        checked={!!survey.uniqueResponse}
                         onCheckedChange={(checked) => handleSettingsChange('uniqueResponse', checked)}
                     />
                  </div>
@@ -375,3 +383,5 @@ export default function EditorPage() {
     </>
   );
 }
+
+    
