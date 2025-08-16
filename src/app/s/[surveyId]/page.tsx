@@ -404,9 +404,6 @@ export default function SurveyPage() {
             <CardTitle>¡Respuesta Enviada!</CardTitle>
             <CardDescription>Gracias, has completado esta encuesta.</CardDescription>
           </CardHeader>
-          <CardContent>
-             <Button onClick={() => router.push(`/results/${survey.id}`)}>Ver Resultados</Button>
-          </CardContent>
         </Card>
       </div>
     );
