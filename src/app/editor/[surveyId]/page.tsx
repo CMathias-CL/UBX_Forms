@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { PlusCircle, Trash2, GripVertical, Eye, Save, Share2, ArrowLeft } from "lucide-react";
+import { PlusCircle, Trash2, GripVertical, Eye, Save, Share2, ArrowLeft, Settings, Type, List, CheckSquare, ChevronDown, Hash, Mail, UploadCloud, Star, Smile, ThumbsUp, Trash } from "lucide-react";
 import type { Question, Survey } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,20 +20,138 @@ import { useParams, useRouter } from "next/navigation";
 import { getSurvey, updateSurvey } from "@/lib/firestore";
 import { nanoid } from 'nanoid';
 
+// Question Type Icons
+const questionTypeIcons: Record<Question['type'], React.ElementType> = {
+  'short-text': Type,
+  'long-text': List,
+  'multiple-choice': CheckSquare,
+  'dropdown': ChevronDown,
+  'email': Mail,
+  'file-upload': UploadCloud,
+  'star-rating': Star,
+  'satisfaction-rating': Smile,
+  'yes-no': ThumbsUp,
+};
+
+// Question List Item
+const QuestionListItem = ({ question, isSelected, onClick }: { question: Question; isSelected: boolean; onClick: () => void; }) => {
+  const Icon = questionTypeIcons[question.type] || Type;
+  return (
+    <div
+      onClick={onClick}
+      className={cn(
+        "flex items-center gap-4 p-3 rounded-lg cursor-pointer transition-colors",
+        isSelected ? "bg-primary/10 text-primary" : "hover:bg-secondary"
+      )}
+    >
+      <GripVertical className="h-5 w-5 text-muted-foreground" />
+      <Icon className="h-5 w-5" />
+      <span className="flex-1 font-medium truncate">{question.title}</span>
+    </div>
+  );
+};
+
+// Question Editor
+const QuestionEditor = ({ question, onUpdate }: { question: Question; onUpdate: (updatedQuestion: Question) => void }) => {
+    const [localQuestion, setLocalQuestion] = useState(question);
+
+    useEffect(() => {
+        setLocalQuestion(question);
+    }, [question]);
+    
+    const handleFieldChange = (field: keyof Question, value: any) => {
+        const updatedQuestion = { ...localQuestion, [field]: value };
+        // DO NOT update local state directly, let it flow from props
+        onUpdate(updatedQuestion);
+    };
+
+    const handleOptionChange = (optionId: string, newLabel: string) => {
+        const updatedOptions = localQuestion.options?.map(opt => 
+            opt.id === optionId ? { ...opt, label: newLabel } : opt
+        );
+        handleFieldChange('options', updatedOptions);
+    };
+
+    const addOption = () => {
+        const newOption = { id: `opt-${nanoid(4)}`, label: `Opción ${localQuestion.options?.length ? localQuestion.options.length + 1 : 1}` };
+        const updatedOptions = [...(localQuestion.options || []), newOption];
+        handleFieldChange('options', updatedOptions);
+    };
+    
+    const removeOption = (optionId: string) => {
+        const updatedOptions = localQuestion.options?.filter(opt => opt.id !== optionId);
+        handleFieldChange('options', updatedOptions);
+    };
+
+    if (!localQuestion) return <div>Selecciona una pregunta para editar.</div>;
+
+    return (
+        <Card className="w-full">
+            <CardHeader>
+                <CardTitle>Editor de Pregunta</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="space-y-2">
+                    <Label htmlFor="q-title">Título de la Pregunta</Label>
+                    <Input id="q-title" value={localQuestion.title} onChange={e => handleFieldChange('title', e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="q-desc">Descripción (opcional)</Label>
+                    <Textarea id="q-desc" value={localQuestion.description || ''} onChange={e => handleFieldChange('description', e.target.value)} />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="q-type">Tipo de Pregunta</Label>
+                    <Select value={localQuestion.type} onValueChange={value => handleFieldChange('type', value)}>
+                        <SelectTrigger id="q-type">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {Object.entries(questionTypeIcons).map(([key, Icon]) => (
+                                <SelectItem key={key} value={key}>
+                                    <div className="flex items-center gap-2"><Icon className="w-4 h-4" /> {key.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</div>
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+                 {(localQuestion.type === 'multiple-choice' || localQuestion.type === 'dropdown') && (
+                    <div className="space-y-4">
+                        <Label>Opciones</Label>
+                        <div className="space-y-2">
+                            {localQuestion.options?.map(option => (
+                                <div key={option.id} className="flex items-center gap-2">
+                                    <Input value={option.label} onChange={e => handleOptionChange(option.id, e.target.value)} />
+                                    <Button variant="ghost" size="icon" onClick={() => removeOption(option.id)}>
+                                        <Trash className="w-4 h-4 text-destructive" />
+                                    </Button>
+                                </div>
+                            ))}
+                        </div>
+                        <Button variant="outline" onClick={addOption}>Añadir Opción</Button>
+                    </div>
+                )}
+                <div className="flex items-center space-x-2">
+                    <Switch id="q-required" checked={localQuestion.required} onCheckedChange={checked => handleFieldChange('required', checked)} />
+                    <Label htmlFor="q-required">Requerido</Label>
+                </div>
+            </CardContent>
+        </Card>
+    );
+};
+
+
 // Main page component
 export default function EditorPage() {
   const params = useParams();
   const router = useRouter();
   const surveyId = params.surveyId as string;
   
-  // Single source of truth for the survey data
   const [survey, setSurvey] = useState<Survey | null>(null);
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [isShareOpen, setShareOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  // Effect to fetch survey data when the page loads or surveyId changes.
   useEffect(() => {
     if (!surveyId) {
         setLoading(false);
@@ -46,7 +164,6 @@ export default function EditorPage() {
             const surveyData = await getSurvey(surveyId);
             if (surveyData) {
                 setSurvey(surveyData);
-                // If a question isn't selected, select the first one by default.
                 if (!selectedQuestionId && surveyData.questions.length > 0) {
                     setSelectedQuestionId(surveyData.questions[0].id);
                 }
@@ -62,7 +179,7 @@ export default function EditorPage() {
         }
     }
     fetchSurveyData();
-  }, [surveyId]);
+  }, [surveyId, router, toast]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
@@ -102,9 +219,13 @@ export default function EditorPage() {
     });
   };
 
-  const handleSurveyChange = (field: keyof Survey, value: any) => {
+  const handleSurveyChange = (field: 'title' | 'description', value: any) => {
     setSurvey(prev => prev && ({ ...prev, [field]: value }));
   };
+  
+  const handleSettingsChange = (field: 'uniqueResponse', value: boolean) => {
+     setSurvey(prev => prev && ({ ...prev, [field]: value }));
+  }
 
   const generateShortLink = () => {
     setShareOpen(true);
@@ -113,18 +234,11 @@ export default function EditorPage() {
   const handleSave = async () => {
      if (!survey) return;
      try {
-        // RADICAL DEBUGGING: ONLY SAVE TITLE AND DESCRIPTION
-         await updateSurvey(survey.id, {
-             title: survey.title,
-             description: survey.description,
-             questions: survey.questions, // Keep sending questions to avoid type errors, but we are testing if title/desc save
-             uniqueResponse: survey.uniqueResponse,
-         });
+         await updateSurvey(survey.id, survey);
          toast({
             title: "¡Encuesta Guardada!",
             description: "Tus cambios han sido guardados exitosamente.",
          });
-         // No redirect on purpose to check the save
      } catch (error) {
          console.error("Error saving survey:", error);
          toast({ title: "Error", description: `No se pudo guardar la encuesta: ${error}`, variant: "destructive" });
@@ -190,39 +304,82 @@ export default function EditorPage() {
             </Button>
           </nav>
         </header>
-        <div className="flex-grow grid md:grid-cols-[1fr_2fr] lg:grid-cols-[1fr_3fr] gap-6 p-6">
-          <div className="bg-background rounded-lg border p-4 flex flex-col gap-6">
-            <div className="flex flex-col h-full">
-                <h2 className="text-lg font-headline font-semibold mb-4">Preguntas (Desactivado)</h2>
-                <div className="flex-grow space-y-2 overflow-y-auto text-muted-foreground">
-                    El editor de preguntas está desactivado para la depuración.
-                </div>
-            </div>
-          </div>
-
-          <div className="flex items-start justify-center">
-              <Card className="w-full">
-                <CardHeader>
-                    <CardTitle>Prueba de Guardado Simple</CardTitle>
-                    <CardDescription>Edita el título general de la encuesta (en la barra superior) y la descripción a continuación, luego haz clic en Guardar.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="space-y-2">
-                        <Label htmlFor="survey-desc">Descripción de la Encuesta</Label>
-                        <Textarea 
-                            id="survey-desc" 
-                            value={survey.description || ''} 
-                            onChange={e => handleSurveyChange('description', e.target.value)}
-                            className="min-h-[150px]"
-                        />
+        <div className="flex-grow grid md:grid-cols-[1fr_2fr] lg:grid-cols-[1fr_3fr_1fr] gap-6 p-6">
+          
+          {/* Questions Panel */}
+          <Card className="flex flex-col">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="text-lg">Preguntas</CardTitle>
+                <Button variant="ghost" size="icon" onClick={addQuestion}><PlusCircle /></Button>
+              </CardHeader>
+              <CardContent className="flex-grow space-y-2 overflow-y-auto p-4">
+                {survey.questions.map((q) => (
+                    <QuestionListItem 
+                        key={q.id}
+                        question={q}
+                        isSelected={selectedQuestionId === q.id}
+                        onClick={() => setSelectedQuestionId(q.id)}
+                    />
+                ))}
+                {survey.questions.length === 0 && (
+                    <div className="text-center text-muted-foreground py-10">
+                        <p>Añade tu primera pregunta.</p>
                     </div>
-                </CardContent>
-              </Card>
+                )}
+              </CardContent>
+               <CardContent className="border-t pt-4">
+                    <Button variant="destructive" className="w-full" onClick={() => selectedQuestionId && deleteQuestion(selectedQuestionId)} disabled={!selectedQuestionId}>
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Eliminar Pregunta
+                    </Button>
+               </CardContent>
+          </Card>
+
+          {/* Editor Panel */}
+          <div className="flex items-start justify-center">
+            {selectedQuestion ? (
+                <QuestionEditor 
+                    key={selectedQuestionId} 
+                    question={selectedQuestion} 
+                    onUpdate={updateQuestion} 
+                />
+            ) : (
+                 <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-8 bg-background rounded-lg border border-dashed">
+                    <p className="text-lg font-medium">Selecciona una pregunta para editar</p>
+                    <p className="mt-2">O añade una nueva pregunta desde el panel de la izquierda.</p>
+                </div>
+            )}
           </div>
+          
+          {/* Settings Panel */}
+          <Card className="flex flex-col">
+              <CardHeader>
+                <CardTitle className="text-lg">Ajustes</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                 <div className="space-y-2">
+                    <Label>Descripción de la Encuesta</Label>
+                    <Textarea 
+                        value={survey.description || ''} 
+                        onChange={e => handleSurveyChange('description', e.target.value)}
+                        className="min-h-[100px]"
+                        placeholder="Añade una descripción para tus encuestados..."
+                    />
+                 </div>
+                 <div className="flex items-center justify-between rounded-lg border p-3">
+                    <div className="space-y-0.5">
+                        <Label>Respuesta Única</Label>
+                        <p className="text-xs text-muted-foreground">Limita a una respuesta por usuario.</p>
+                    </div>
+                    <Switch
+                        checked={survey.uniqueResponse}
+                        onCheckedChange={(checked) => handleSettingsChange('uniqueResponse', checked)}
+                    />
+                 </div>
+              </CardContent>
+          </Card>
         </div>
       </div>
     </>
   );
 }
-
-    

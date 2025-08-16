@@ -67,9 +67,9 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
 
 /**
  * Updates a survey in Firestore.
+ * Ensures data is clean and serializable.
  * @param surveyId - The ID of the survey to update.
- * @param surveyData - The partial survey data to update.
- * @returns A promise that resolves when the update is complete.
+ * @param surveyData - The survey data object from the client.
  */
 export async function updateSurvey(surveyId: string, surveyData: SurveyUpdateData): Promise<void> {
     if (!surveyId) {
@@ -77,14 +77,17 @@ export async function updateSurvey(surveyId: string, surveyData: SurveyUpdateDat
     }
     const surveyRef = doc(db, 'surveys', surveyId);
     
-    // Create a clean object with only the fields that should be updated.
+    // Create a clean, serializable object for Firestore.
     // This prevents sending back fields like 'id' or 'createdAt' which can cause type issues with Firestore.
-    const dataToUpdate: SurveyUpdateData = {
+    // It also ensures complex objects like the questions array are properly structured.
+    const dataToUpdate = {
         title: surveyData.title,
         description: surveyData.description,
-        questions: surveyData.questions,
         uniqueResponse: surveyData.uniqueResponse,
+        // Deep clone/serialize questions to ensure they are clean JS objects
+        questions: JSON.parse(JSON.stringify(surveyData.questions)),
     };
+
     await updateDoc(surveyRef, dataToUpdate);
 }
 
