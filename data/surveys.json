@@ -1,9 +1,10 @@
+
 [
   {
     "id": "iLGpCou2iFLLhcPfqFEwA",
     "shortId": "SmpL3f-S",
-    "title": "Prueba 1",
-    "description": "A new survey ready to be edited.",
+    "title": "Prueba 1 - Este es un título de encuesta deliberadamente muy largo para probar cómo se comporta la interfaz de usuario con texto que debería ajustarse o truncarse en lugar de desbordarse y romper el diseño de la tarjeta.",
+    "description": "A new survey ready to be edited. Esta es también una descripción muy larga para asegurar que el componente de descripción pueda manejar múltiples líneas de texto sin romper la altura fija de la tarjeta, usando la funcionalidad de line-clamp.",
     "questions": [
       {
         "id": "q-bRdjKfnp",

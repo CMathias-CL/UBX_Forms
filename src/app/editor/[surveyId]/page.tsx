@@ -219,10 +219,6 @@ export default function EditorPage() {
      setSurvey(prev => prev && ({ ...prev, [field]: value }));
   }
 
-  const generateShortLink = () => {
-    setShareOpen(true);
-  };
-
   const handleSave = async () => {
      if (!survey) return;
      try {
@@ -292,7 +288,7 @@ export default function EditorPage() {
                     Vista Previa
                 </Link>
             </Button>
-            <Button variant="secondary" onClick={generateShortLink}>
+            <Button variant="secondary" onClick={() => setShareOpen(true)}>
               <Share2 className="mr-2 h-4 w-4" />
               Compartir
             </Button>
