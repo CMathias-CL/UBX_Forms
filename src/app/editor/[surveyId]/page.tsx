@@ -7,7 +7,7 @@ import type { Question, Survey, SurveyUpdateData } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Label } from "@/lib/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -31,6 +31,19 @@ const questionTypeIcons: Record<Question['type'], React.ElementType> = {
   'star-rating': Star,
   'satisfaction-rating': Smile,
   'yes-no': ThumbsUp,
+};
+
+// Spanish translations for question types
+const questionTypeTranslations: Record<Question['type'], string> = {
+  'short-text': 'Texto Corto',
+  'long-text': 'Texto Largo',
+  'multiple-choice': 'Selección Múltiple',
+  'dropdown': 'Menú Desplegable',
+  'email': 'Correo Electrónico',
+  'file-upload': 'Subida de Archivos',
+  'star-rating': 'Calificación con Estrellas',
+  'satisfaction-rating': 'Calificación de Satisfacción',
+  'yes-no': 'Sí/No',
 };
 
 // Question List Item
@@ -100,7 +113,10 @@ const QuestionEditor = ({ question, onUpdate }: { question: Question; onUpdate: 
                         <SelectContent>
                             {Object.entries(questionTypeIcons).map(([key, Icon]) => (
                                 <SelectItem key={key} value={key}>
-                                    <div className="flex items-center gap-2"><Icon className="w-4 h-4" /> {key.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</div>
+                                    <div className="flex items-center gap-2">
+                                        <Icon className="w-4 h-4" /> 
+                                        {questionTypeTranslations[key as Question['type']]}
+                                    </div>
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -171,7 +187,7 @@ export default function EditorPage() {
         }
     }
     fetchSurveyData();
-  }, [surveyId, router, toast]);
+  }, [surveyId, router, toast, selectedQuestionId]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
@@ -233,9 +249,9 @@ export default function EditorPage() {
             title: "¡Encuesta Guardada!",
             description: "Tus cambios han sido guardados exitosamente.",
          });
-     } catch (error) {
+     } catch (error: any) {
          console.error("Error saving survey:", error);
-         toast({ title: "Error", description: `No se pudo guardar la encuesta: ${error}`, variant: "destructive" });
+         toast({ title: "Error", description: `No se pudo guardar la encuesta: ${error.message}`, variant: "destructive" });
      }
   };
 
@@ -377,5 +393,3 @@ export default function EditorPage() {
     </>
   );
 }
-
-    

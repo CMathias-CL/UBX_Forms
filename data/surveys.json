@@ -1,4 +1,3 @@
-
 [
   {
     "id": "iLGpCou2iFLLhcPfqFEwA",
@@ -25,6 +24,13 @@
         "title": "Pregunta 3",
         "description": "",
         "type": "satisfaction-rating",
+        "required": false
+      },
+      {
+        "id": "q-JsGw-_ad",
+        "title": "Pregunta 4 ",
+        "description": "",
+        "type": "yes-no",
         "required": false
       }
     ],
