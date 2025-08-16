@@ -148,7 +148,7 @@ export default function EditorPage() {
         }
     }
     fetchSurveyData();
-  }, [surveyId]);
+  }, [surveyId, router, toast]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {

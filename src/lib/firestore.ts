@@ -72,7 +72,15 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
  */
 export async function updateSurvey(surveyId: string, surveyData: SurveyUpdateData): Promise<void> {
     const surveyRef = doc(db, 'surveys', surveyId);
-    await updateDoc(surveyRef, surveyData);
+    // Explicitly create the object to update, excluding fields that should not be changed,
+    // like `id` or `createdAt`. This prevents type mismatches with Firestore Timestamps.
+    const dataToUpdate: SurveyUpdateData = {
+        title: surveyData.title,
+        description: surveyData.description,
+        questions: surveyData.questions,
+        uniqueResponse: surveyData.uniqueResponse,
+    };
+    await updateDoc(surveyRef, dataToUpdate);
 }
 
 
