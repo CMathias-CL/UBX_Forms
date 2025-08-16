@@ -1,5 +1,5 @@
 
-// This is a temporary storage for demo purposes if firestore fails
+// This is a temporary storage for demo purposes
 import type { Survey } from './types';
 
 const surveys: Survey[] = [
@@ -37,10 +37,7 @@ const surveys: Survey[] = [
     },
 ];
 
+// This function is kept for the demo page at /survey, but is not used by the main application logic.
 export function getDemoSurveys(): Survey[] {
     return surveys;
-}
-
-export function getDemoSurvey(id: string): Survey | undefined {
-    return surveys.find(s => s.id === id);
 }

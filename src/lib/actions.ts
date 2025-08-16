@@ -1,96 +1,65 @@
 
 'use server';
 
-import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getFirestore, collection, doc, addDoc, getDocs, getDoc, updateDoc, deleteDoc, query, where, Timestamp, Firestore } from 'firebase/firestore';
+import { promises as fs } from 'fs';
+import path from 'path';
 import type { Survey, SurveyResponse, Answer, SurveyUpdateData } from './types';
+import { nanoid } from 'nanoid';
 
-const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-};
+// Path to the data directory
+const dataPath = path.join(process.cwd(), 'data');
 
-// --- Singleton pattern for Firebase initialization ---
-let app: FirebaseApp;
-let db: Firestore;
-
-if (!getApps().length) {
-  app = initializeApp(firebaseConfig);
-} else {
-  app = getApp();
-}
-db = getFirestore(app);
-// ----------------------------------------------------
-
-export async function testServerAction(formData: FormData) {
-    const text = formData.get('text') as string;
-    if (text) {
-        console.log("Server Action received:", text);
-        try {
-            // Test a basic Firestore operation
-            const testDocRef = doc(db, '_health_check', 'test-doc');
-            await updateDoc(testDocRef, { 
-                lastMessage: text, 
-                timestamp: Timestamp.now() 
-            });
-            return { success: true, message: `Server received: '${text}' and successfully wrote to Firestore.` };
-        } catch(e: any) {
-            console.error("Firestore health check error:", e);
-            return { success: false, message: `Server received text, but failed to write to Firestore: ${e.message}`};
-        }
-
+// Helper function to ensure the data directory exists
+async function ensureDataDir() {
+    try {
+        await fs.access(dataPath);
+    } catch (e) {
+        await fs.mkdir(dataPath, { recursive: true });
     }
-    return { success: false, message: "No text received" };
 }
+
+// Helper function to get the path for the surveys file
+const getSurveysFilePath = () => path.join(dataPath, 'surveys.json');
+// Helper function to get the path for the responses file
+const getResponsesFilePath = () => path.join(dataPath, 'responses.json');
 
 
 // --- Survey Functions ---
 
-export async function createSurvey(title: string): Promise<string> {
-  const newSurvey = {
-    title,
-    description: 'A new survey ready to be edited.',
-    questions: [],
-    uniqueResponse: true,
-    createdAt: Timestamp.now(),
-  };
-  const docRef = await addDoc(collection(db, 'surveys'), newSurvey);
-  return docRef.id;
-}
-
 export async function getSurveys(): Promise<Survey[]> {
-    const surveysCollection = collection(db, 'surveys');
-    const surveySnapshot = await getDocs(surveysCollection);
-    const surveyList = surveySnapshot.docs.map(doc => {
-      const data = doc.data();
-      return { 
-        id: doc.id, 
-        ...data,
-        createdAt: (data.createdAt as Timestamp).toDate().toISOString(),
-      } as Survey
-    });
-    return surveyList;
+    await ensureDataDir();
+    const filePath = getSurveysFilePath();
+    try {
+        const fileContent = await fs.readFile(filePath, 'utf-8');
+        return JSON.parse(fileContent) as Survey[];
+    } catch (error: any) {
+        // If the file doesn't exist, return an empty array
+        if (error.code === 'ENOENT') {
+            return [];
+        }
+        throw error;
+    }
 }
 
 export async function getSurvey(surveyId: string): Promise<Survey | null> {
-    const docRef = doc(db, 'surveys', surveyId);
-    const docSnap = await getDoc(docRef);
+    const surveys = await getSurveys();
+    const survey = surveys.find(s => s.id === surveyId);
+    return survey || null;
+}
 
-    if (docSnap.exists()) {
-        const data = docSnap.data();
-        return { 
-          id: docSnap.id,
-          ...data,
-          createdAt: (data.createdAt as Timestamp).toDate().toISOString(),
-        } as Survey;
-    } else {
-        console.error(`Survey with id ${surveyId} not found.`);
-        return null;
-    }
+export async function createSurvey(title: string): Promise<string> {
+    const surveys = await getSurveys();
+    const newSurvey: Survey = {
+        id: nanoid(),
+        title,
+        description: 'A new survey ready to be edited.',
+        questions: [],
+        uniqueResponse: true,
+        createdAt: new Date().toISOString(),
+    };
+    surveys.push(newSurvey);
+    await fs.writeFile(getSurveysFilePath(), JSON.stringify(surveys, null, 2));
+    return newSurvey.id;
 }
 
 
@@ -98,60 +67,90 @@ export async function updateSurvey(surveyId: string, surveyData: SurveyUpdateDat
     if (!surveyId) {
         throw new Error("Invalid surveyId provided for update.");
     }
-    const surveyRef = doc(db, 'surveys', surveyId);
-    
-    // The data coming from the client is already a clean object via `surveyDataForUpdate`.
-    // We can use it directly.
-    await updateDoc(surveyRef, surveyData);
+    const surveys = await getSurveys();
+    const surveyIndex = surveys.findIndex(s => s.id === surveyId);
+
+    if (surveyIndex === -1) {
+        throw new Error(`Survey with id ${surveyId} not found.`);
+    }
+
+    // Preserve original creation date
+    const originalSurvey = surveys[surveyIndex];
+    surveys[surveyIndex] = {
+        ...originalSurvey, // keeps original id and createdAt
+        ...surveyData,     // applies updates
+    };
+
+    await fs.writeFile(getSurveysFilePath(), JSON.stringify(surveys, null, 2));
 }
 
 export async function deleteSurvey(surveyId: string): Promise<void> {
-    await deleteDoc(doc(db, 'surveys', surveyId));
-    
-    const responsesQuery = query(collection(db, 'responses'), where('surveyId', '==', surveyId));
-    const responseSnapshot = await getDocs(responsesQuery);
-    
-    const deletePromises: Promise<void>[] = [];
-    responseSnapshot.forEach((doc) => {
-        deletePromises.push(deleteDoc(doc.ref));
-    });
+    let surveys = await getSurveys();
+    surveys = surveys.filter(s => s.id !== surveyId);
+    await fs.writeFile(getSurveysFilePath(), JSON.stringify(surveys, null, 2));
 
-    await Promise.all(deletePromises);
+    let responses = await getAllResponses();
+    responses = responses.filter(r => r.surveyId !== surveyId);
+    await fs.writeFile(getResponsesFilePath(), JSON.stringify(responses, null, 2));
 }
+
 
 // --- Response Functions ---
 
+async function getAllResponses(): Promise<SurveyResponse[]> {
+    await ensureDataDir();
+    const filePath = getResponsesFilePath();
+    try {
+        const fileContent = await fs.readFile(filePath, 'utf-8');
+        return JSON.parse(fileContent) as SurveyResponse[];
+    } catch (error: any) {
+        if (error.code === 'ENOENT') {
+            return [];
+        }
+        throw error;
+    }
+}
+
 export async function addResponse(surveyId: string, respondentId: string, answers: Answer[]): Promise<string> {
-    const newResponse = {
+    const responses = await getAllResponses();
+    const newResponse: SurveyResponse = {
+        id: nanoid(),
         surveyId,
         respondentId,
         answers: JSON.parse(JSON.stringify(answers)), // Ensure answers are clean
-        submittedAt: Timestamp.now(),
+        submittedAt: new Date().toISOString(),
     };
-    const docRef = await addDoc(collection(db, 'responses'), newResponse);
-    return docRef.id;
+    responses.push(newResponse);
+    await fs.writeFile(getResponsesFilePath(), JSON.stringify(responses, null, 2));
+    return newResponse.id;
 }
 
 export async function getResponses(surveyId: string): Promise<SurveyResponse[]> {
-    const q = query(collection(db, 'responses'), where('surveyId', '==', surveyId));
-    const responseSnapshot = await getDocs(q);
-    const responseList = responseSnapshot.docs.map(doc => {
-        const data = doc.data();
-        return { 
-            id: doc.id,
-            ...data,
-            submittedAt: (data.submittedAt as Timestamp).toDate().toISOString(),
-         } as SurveyResponse
-    });
-    return responseList;
+    const allResponses = await getAllResponses();
+    return allResponses.filter(r => r.surveyId === surveyId);
 }
 
 export async function hasUserSubmitted(surveyId: string, respondentId: string): Promise<boolean> {
-  const q = query(
-    collection(db, 'responses'),
-    where('surveyId', '==', surveyId),
-    where('respondentId', '==', respondentId)
-  );
-  const responseSnapshot = await getDocs(q);
-  return !responseSnapshot.empty;
+  const responses = await getResponses(surveyId);
+  return responses.some(r => r.respondentId === respondentId);
+}
+
+// --- Health Check ---
+export async function testServerAction(formData: FormData) {
+    const text = formData.get('text') as string;
+     await ensureDataDir();
+    const filePath = path.join(dataPath, '_health_check.log');
+
+    if (text) {
+        console.log("Server Action received:", text);
+        try {
+            const content = `[${new Date().toISOString()}] Test message: ${text}\n`;
+            await fs.appendFile(filePath, content);
+            return { success: true, message: `Server received: '${text}' and successfully wrote to the log file.` };
+        } catch(e: any) {
+            console.error("Filesystem health check error:", e);
+            return { success: false, message: `Server received text, but failed to write to the log file: ${e.message}`};
+        }
+    }
+    return { success: false, message: "No text received" };
 }

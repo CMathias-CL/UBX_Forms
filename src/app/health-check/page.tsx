@@ -44,7 +44,7 @@ export default function HealthCheckPage() {
                 <CardHeader>
                     <CardTitle>Server Health Check</CardTitle>
                     <CardDescription>
-                       This page runs a basic test to verify that the client can communicate with the server using Next.js Server Actions. If this works, any database issue is likely in the logic of the server actions in `lib/actions.ts`.
+                       This page runs a basic test to verify that the client can communicate with the server using Next.js Server Actions and write to the local filesystem.
                     </CardDescription>
                      <div className="pt-4">
                         <Button variant="outline" asChild>
