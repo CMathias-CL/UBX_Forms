@@ -260,6 +260,7 @@ export default function SurveyPage() {
   const fetchSurvey = useCallback(async () => {
     if (!surveyId || !respondentId) return;
 
+    setLoading(true);
     try {
       const surveyData = await getSurvey(surveyId);
       if (surveyData) {
@@ -325,16 +326,17 @@ export default function SurveyPage() {
 
   const handleKeyPress = useCallback((e: KeyboardEvent) => {
       if (e.key === 'Enter' && e.target instanceof HTMLElement && !['textarea', 'a', 'button'].includes(e.target.tagName.toLowerCase())) {
+        e.preventDefault();
         handleNext();
       }
     }, [handleNext]);
 
   useEffect(() => {
-    if (currentQuestion) {
+    if (currentQuestion && totalQuestions > 0) {
       window.addEventListener('keydown', handleKeyPress);
     }
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [currentQuestion, handleKeyPress]);
+  }, [currentQuestion, totalQuestions, handleKeyPress]);
 
   
   const handleAnswer = (value: any) => {
@@ -361,12 +363,9 @@ export default function SurveyPage() {
     try {
         await addResponse(surveyId, respondentId, answers);
         if (survey.uniqueResponse) {
-          // Additional local flag to prevent re-taking survey in the same session
           localStorage.setItem(`submitted_${surveyId}`, 'true');
         }
         setHasSubmitted(true);
-        // Redirect after a short delay to show completion animation
-        setTimeout(() => router.push(`/results/${surveyId}`), 1000);
     } catch (error) {
         console.error("Error submitting response:", error);
         toast({ title: "Error", description: "No se pudo enviar tu respuesta.", variant: "destructive" });
@@ -396,14 +395,17 @@ export default function SurveyPage() {
   
   if (hasSubmitted) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <div className="min-h-screen flex items-center justify-center bg-background p-4 text-center">
         <Card>
           <CardHeader>
-            <CardTitle>Respuesta ya enviada</CardTitle>
-            <CardDescription>Gracias, pero ya has completado esta encuesta.</CardDescription>
+             <div className="mx-auto bg-green-100 rounded-full p-3 w-fit">
+                <Check className="text-green-600 w-8 h-8" />
+            </div>
+            <CardTitle>¡Respuesta Enviada!</CardTitle>
+            <CardDescription>Gracias, has completado esta encuesta.</CardDescription>
           </CardHeader>
           <CardContent>
-             <Button onClick={() => router.push(`/results/${surveyId}`)}>Ver Resultados</Button>
+             <Button onClick={() => router.push(`/results/${survey.id}`)}>Ver Resultados</Button>
           </CardContent>
         </Card>
       </div>
@@ -426,21 +428,38 @@ export default function SurveyPage() {
     );
   }
   
-  if (!survey || !currentQuestion) {
+  if (!survey.questions || survey.questions.length === 0) {
      return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <div className="min-h-screen flex items-center justify-center bg-background p-4 text-center">
         <Card>
           <CardHeader>
-            <CardTitle>¡Encuesta Completa!</CardTitle>
-            <CardDescription>Gracias por tus comentarios.</CardDescription>
+            <CardTitle>Esta encuesta no tiene preguntas</CardTitle>
+            <CardDescription>No hay nada que responder aquí. ¡Vuelve más tarde!</CardDescription>
           </CardHeader>
-          <CardContent>
-            <p>Serás redirigido a la página de resultados.</p>
+           <CardContent>
+             <Button onClick={() => router.push('/')}>Volver al Panel</Button>
           </CardContent>
         </Card>
       </div>
     );
   }
+
+  if (!currentQuestion) {
+     return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4 text-center">
+        <Card>
+          <CardHeader>
+             <div className="mx-auto bg-green-100 rounded-full p-3 w-fit">
+                <Check className="text-green-600 w-8 h-8" />
+            </div>
+            <CardTitle>¡Encuesta Completa!</CardTitle>
+            <CardDescription>Gracias por tus comentarios.</CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
+
 
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center bg-background p-4 transition-all duration-300">

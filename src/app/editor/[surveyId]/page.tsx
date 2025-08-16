@@ -53,36 +53,29 @@ const QuestionListItem = ({ question, isSelected, onClick }: { question: Questio
 
 // Question Editor
 const QuestionEditor = ({ question, onUpdate }: { question: Question; onUpdate: (updatedQuestion: Question) => void }) => {
-    const [localQuestion, setLocalQuestion] = useState(question);
-
-    useEffect(() => {
-        setLocalQuestion(question);
-    }, [question]);
+    if (!question) return <div>Selecciona una pregunta para editar.</div>;
     
     const handleFieldChange = (field: keyof Question, value: any) => {
-        const updatedQuestion = { ...localQuestion, [field]: value };
-        onUpdate(updatedQuestion);
+        onUpdate({ ...question, [field]: value });
     };
 
     const handleOptionChange = (optionId: string, newLabel: string) => {
-        const updatedOptions = localQuestion.options?.map(opt => 
+        const updatedOptions = question.options?.map(opt => 
             opt.id === optionId ? { ...opt, label: newLabel } : opt
         );
         handleFieldChange('options', updatedOptions);
     };
 
     const addOption = () => {
-        const newOption = { id: `opt-${nanoid(4)}`, label: `Opción ${localQuestion.options?.length ? localQuestion.options.length + 1 : 1}` };
-        const updatedOptions = [...(localQuestion.options || []), newOption];
+        const newOption = { id: `opt-${nanoid(4)}`, label: `Opción ${question.options?.length ? question.options.length + 1 : 1}` };
+        const updatedOptions = [...(question.options || []), newOption];
         handleFieldChange('options', updatedOptions);
     };
     
     const removeOption = (optionId: string) => {
-        const updatedOptions = localQuestion.options?.filter(opt => opt.id !== optionId);
+        const updatedOptions = question.options?.filter(opt => opt.id !== optionId);
         handleFieldChange('options', updatedOptions);
     };
-
-    if (!localQuestion) return <div>Selecciona una pregunta para editar.</div>;
 
     return (
         <Card className="w-full">
@@ -92,15 +85,15 @@ const QuestionEditor = ({ question, onUpdate }: { question: Question; onUpdate: 
             <CardContent className="space-y-6">
                 <div className="space-y-2">
                     <Label htmlFor="q-title">Título de la Pregunta</Label>
-                    <Input id="q-title" value={localQuestion.title} onChange={e => handleFieldChange('title', e.target.value)} />
+                    <Input id="q-title" value={question.title} onChange={e => handleFieldChange('title', e.target.value)} />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="q-desc">Descripción (opcional)</Label>
-                    <Textarea id="q-desc" value={localQuestion.description || ''} onChange={e => handleFieldChange('description', e.target.value)} />
+                    <Textarea id="q-desc" value={question.description || ''} onChange={e => handleFieldChange('description', e.target.value)} />
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="q-type">Tipo de Pregunta</Label>
-                    <Select value={localQuestion.type} onValueChange={value => handleFieldChange('type', value)}>
+                    <Select value={question.type} onValueChange={value => handleFieldChange('type', value)}>
                         <SelectTrigger id="q-type">
                             <SelectValue />
                         </SelectTrigger>
@@ -113,11 +106,11 @@ const QuestionEditor = ({ question, onUpdate }: { question: Question; onUpdate: 
                         </SelectContent>
                     </Select>
                 </div>
-                 {(localQuestion.type === 'multiple-choice' || localQuestion.type === 'dropdown') && (
+                 {(question.type === 'multiple-choice' || question.type === 'dropdown') && (
                     <div className="space-y-4">
                         <Label>Opciones</Label>
                         <div className="space-y-2">
-                            {localQuestion.options?.map(option => (
+                            {question.options?.map(option => (
                                 <div key={option.id} className="flex items-center gap-2">
                                     <Input value={option.label} onChange={e => handleOptionChange(option.id, e.target.value)} />
                                     <Button variant="ghost" size="icon" onClick={() => removeOption(option.id)}>
@@ -130,7 +123,7 @@ const QuestionEditor = ({ question, onUpdate }: { question: Question; onUpdate: 
                     </div>
                 )}
                 <div className="flex items-center space-x-2">
-                    <Switch id="q-required" checked={localQuestion.required} onCheckedChange={checked => handleFieldChange('required', checked)} />
+                    <Switch id="q-required" checked={question.required} onCheckedChange={checked => handleFieldChange('required', checked)} />
                     <Label htmlFor="q-required">Requerido</Label>
                 </div>
             </CardContent>

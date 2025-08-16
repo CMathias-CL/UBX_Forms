@@ -23,6 +23,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     async function fetchSurveysAndCounts() {
+      setLoading(true);
       try {
         const surveysFromDb = await getSurveys();
         setSurveys(surveysFromDb);
@@ -48,13 +49,12 @@ export default function DashboardPage() {
     try {
       const newSurveyId = await createSurvey("Encuesta Sin Título");
       toast({ title: "¡Encuesta Creada!", description: "Redirigiendo al editor..." });
-      // Brief delay to ensure Firestore operation completes before navigation
       setTimeout(() => {
         router.push(`/editor/${newSurveyId}`);
       }, 500);
     } catch (error) {
       console.error("Error creating survey:", error);
-      toast({ title: "Error", description: "No se pudo crear la encuesta.", variant: "destructive" });
+      toast({ title: "Error", description: `No se pudo crear la encuesta: ${error}`, variant: "destructive" });
     }
   };
 
@@ -137,14 +137,20 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
           ))}
-           <Card className="flex items-center justify-center border-dashed hover:border-primary hover:text-primary transition-all">
+           {surveys.length === 0 && (
+            <Card className="flex items-center justify-center border-dashed hover:border-primary hover:text-primary transition-all col-span-1 md:col-span-2 lg:col-span-3 min-h-[200px]">
                 <CardContent className="p-6 text-center">
-                    <button onClick={handleCreateNew} className="flex flex-col items-center gap-2">
-                        <PlusCircle className="w-10 h-10" />
-                        <span className="font-semibold">Crear Nueva Encuesta</span>
-                    </button>
+                    <div className="flex flex-col items-center gap-2">
+                        <h2 className="text-xl font-semibold">No se encontraron encuestas</h2>
+                        <p className="text-muted-foreground">¡Comienza creando tu primera encuesta!</p>
+                        <Button onClick={handleCreateNew} className="mt-4">
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Crear Nueva Encuesta
+                        </Button>
+                    </div>
                 </CardContent>
             </Card>
+           )}
         </div>
       </main>
     </div>

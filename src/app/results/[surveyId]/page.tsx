@@ -74,30 +74,32 @@ export default function ResultsPage() {
     const headers = ["ID del Encuestado", "Fecha de Envío", ...survey.questions.map(q => q.title)];
     
     const rows = responses.map(response => {
-      const submittedAt = response.submittedAt; // It's already an ISO string
-      const row: (string | number)[] = [response.respondentId, submittedAt];
+        const submittedAt = format(new Date(response.submittedAt), 'yyyy-MM-dd HH:mm:ss');
+        const row: (string | number)[] = [response.respondentId, submittedAt];
       
       survey.questions.forEach(question => {
         const answer = response.answers.find(a => a.questionId === question.id);
-        let value = answer?.value ?? "N/A";
+        let value: any = answer?.value ?? "N/A";
 
-        if (question.type === 'satisfaction-rating' && typeof value === 'object' && value !== null) {
-          const satisfactionValue = value as SatisfactionValue;
-          value = satisfactionValue.rating;
-          if (satisfactionValue.explanation) value += ` (${satisfactionValue.explanation})`;
-        } else if (question.type === 'yes-no' && typeof value === 'object' && value !== null) {
-          const yesNoValue = value as YesNoValue;
-          value = yesNoValue.answer;
-          if (yesNoValue.comment) value += ` (${yesNoValue.comment})`;
+        if (Array.isArray(value)) {
+            value = value.join(', ');
+        } else if (typeof value === 'object' && value !== null) {
+            if (question.type === 'satisfaction-rating') {
+                const satisfactionValue = value as SatisfactionValue;
+                value = satisfactionValue.explanation ? `${satisfactionValue.rating} (${satisfactionValue.explanation})` : satisfactionValue.rating;
+            } else if (question.type === 'yes-no') {
+                const yesNoValue = value as YesNoValue;
+                value = yesNoValue.comment ? `${yesNoValue.answer} (${yesNoValue.comment})` : yesNoValue.answer;
+            }
         }
         
-        row.push(Array.isArray(value) ? `"${value.join(', ')}"` : `"${String(value)}"`);
+        row.push(`"${String(value).replace(/"/g, '""')}"`);
       });
-      return row;
+      return row.join(",");
     });
 
     let csvContent = "data:text/csv;charset=utf-8," 
-      + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+      + [headers.join(","), ...rows].join("\n");
 
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
@@ -123,7 +125,7 @@ export default function ResultsPage() {
          </div>
         <nav className="flex items-center gap-2">
           <Button variant="outline" asChild>
-            <Link href={`/s/${survey.id}`} target="_blank">Ver Encuesta</Link>
+            <Link href={`/editor/${survey.id}`} target="_blank">Editar Encuesta</Link>
           </Button>
           <Button onClick={handleExport} disabled={responses.length === 0}>
             <Download className="mr-2 h-4 w-4" />
@@ -158,7 +160,7 @@ export default function ResultsPage() {
                         {survey.questions.map(question => {
                             const answer = response.answers.find(a => a.questionId === question.id);
                             let value;
-                            if (answer) {
+                            if (answer && answer.value !== undefined) {
                                 if (question.type === 'star-rating') {
                                     value = `${answer.value} ★`;
                                 } else if (question.type === 'satisfaction-rating' && typeof answer.value === 'object' && answer.value !== null) {

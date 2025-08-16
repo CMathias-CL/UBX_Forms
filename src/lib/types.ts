@@ -1,4 +1,3 @@
-import type { Timestamp } from 'firebase/firestore';
 
 export type QuestionType =
   | 'short-text'
@@ -34,8 +33,6 @@ export interface Survey {
   createdAt: string; 
 }
 
-export type SurveyUpdateData = Omit<Survey, 'id' | 'createdAt'>;
-
 export interface YesNoValue {
     answer: 'Sí' | 'No' | '';
     comment?: string;
@@ -50,7 +47,7 @@ export interface SurveyResponse {
   id: string;
   surveyId: string;
   respondentId: string;
-  submittedAt: string; // Changed from Date to string
+  submittedAt: string;
   answers: Answer[];
 }
 
