@@ -1,3 +1,4 @@
+
 "use client";
 
 import { initializeApp, getApp, getApps } from 'firebase/app';
@@ -136,3 +137,4 @@ export async function hasUserSubmitted(surveyId: string, respondentId: string): 
   const responseSnapshot = await getDocs(q);
   return !responseSnapshot.empty;
 }
+

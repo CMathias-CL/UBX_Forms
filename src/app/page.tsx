@@ -49,9 +49,7 @@ export default function DashboardPage() {
     try {
       const newSurveyId = await createSurvey("Encuesta Sin Título");
       toast({ title: "¡Encuesta Creada!", description: "Redirigiendo al editor..." });
-      setTimeout(() => {
-        router.push(`/editor/${newSurveyId}`);
-      }, 500);
+      router.push(`/editor/${newSurveyId}`);
     } catch (error) {
       console.error("Error creating survey:", error);
       toast({ title: "Error", description: `No se pudo crear la encuesta: ${error}`, variant: "destructive" });

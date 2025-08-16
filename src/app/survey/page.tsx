@@ -3,10 +3,10 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { getSurveys } from "@/lib/storage";
+import { getDemoSurveys } from "@/lib/storage";
 
 export default function SurveyRedirectPage() {
-    const surveys = getSurveys();
+    const surveys = getDemoSurveys();
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
             <h1 className="text-2xl font-bold mb-4">Este es un directorio de encuestas de demostración.</h1>

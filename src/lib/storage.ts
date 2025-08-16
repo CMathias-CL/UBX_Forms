@@ -36,10 +36,10 @@ const surveys: Survey[] = [
     },
 ];
 
-export function getSurveys(): Survey[] {
+export function getDemoSurveys(): Survey[] {
     return surveys;
 }
 
-export function getSurvey(id: string): Survey | undefined {
+export function getDemoSurvey(id: string): Survey | undefined {
     return surveys.find(s => s.id === id);
 }
