@@ -50,6 +50,7 @@ const surveyThemes = {
     modern: { name: 'Moderno', className: 'theme-modern' },
     professional: { name: 'Profesional', className: 'theme-professional' },
     playful: { name: 'Jovial', className: 'theme-playful' },
+    scenic: { name: 'Escénico', className: 'theme-scenic' },
 };
 
 

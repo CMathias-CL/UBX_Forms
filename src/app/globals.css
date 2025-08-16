@@ -96,6 +96,17 @@ body {
     --font-headline: 'Comic Sans MS', cursive, sans-serif;
     --radius: 1.5rem; /* Very rounded corners */
   }
+
+  .theme-scenic {
+    --background: 210 40% 98%; /* Light Blue Sky */
+    --foreground: 210 20% 20%; /* Dark Gray */
+    --primary: 190 70% 45%; /* Teal */
+    --primary-foreground: 0 0% 100%;
+    --border: 210 20% 80%;
+    --font-body: 'Lato', sans-serif;
+    --font-headline: 'Merriweather', serif;
+    --radius: 0.75rem;
+  }
 }
 
 @layer base {

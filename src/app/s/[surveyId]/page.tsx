@@ -458,50 +458,61 @@ export default function SurveyPage() {
   }
   
   const themeClass = `theme-${survey.theme || 'modern'}`;
+  const isScenic = survey.theme === 'scenic';
   
   return (
-    <div className={cn("relative min-h-screen flex flex-col items-center justify-center bg-background p-4 transition-all duration-300", themeClass)}
-         style={{ 
+    <div 
+        className={cn(
+            "relative min-h-screen flex flex-col items-center justify-center p-4 transition-all duration-300", 
+            themeClass,
+            isScenic && "bg-cover bg-center"
+        )}
+        style={{ 
             fontFamily: `var(--font-body)`,
-            '--radius': `var(--radius)`
-         } as React.CSSProperties}
+            '--radius': `var(--radius)`,
+            backgroundImage: isScenic ? 'url(https://placehold.co/1920x1080.png)' : 'none',
+        } as React.CSSProperties}
     >
-      <header className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center">
-        <Logo />
-        <Button variant="ghost" onClick={() => router.push('/')}>Salir de la Encuesta</Button>
-      </header>
-      
-      <main className="w-full max-w-2xl">
-        <div key={currentQuestionIndex} className={cn("transition-all duration-300", isAnimatingOut ? 'animate-fade-out-up' : 'animate-fade-in-up')}>
-          <p className="text-primary font-semibold flex items-center gap-2 mb-2">
-            Pregunta {currentQuestionIndex + 1}
-            <ArrowRight className="h-4 w-4" />
-          </p>
-          <h1 className="text-3xl md:text-4xl font-headline font-bold mb-4" style={{fontFamily: `var(--font-headline)`}}>{currentQuestion.title}</h1>
-          {currentQuestion.description && <p className="text-muted-foreground text-lg mb-8">{currentQuestion.description}</p>}
-          
-          <div className="min-h-[150px]">
-            <QuestionComponent question={currentQuestion} onAnswer={handleAnswer} currentValue={getCurrentValue()} />
-          </div>
+        <div className={cn(isScenic && "absolute inset-0 bg-black/30 backdrop-blur-sm")}></div>
+        <header className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center z-10">
+            <Logo />
+            <Button variant="ghost" onClick={() => router.push('/')}>Salir de la Encuesta</Button>
+        </header>
 
-          <div className="mt-8 flex items-center justify-between">
-            <Button size="lg" onClick={handleNext}>
-              {currentQuestionIndex === totalQuestions - 1 ? "Finalizar" : "OK"}
-              <Check className="ml-2 h-5 w-5" />
+        <main className={cn(
+            "w-full max-w-2xl z-10",
+            isScenic && "bg-background/80 p-8 rounded-lg shadow-2xl"
+        )}>
+            <div key={currentQuestionIndex} className={cn("transition-all duration-300", isAnimatingOut ? 'animate-fade-out-up' : 'animate-fade-in-up')}>
+                <p className="text-primary font-semibold flex items-center gap-2 mb-2">
+                    Pregunta {currentQuestionIndex + 1}
+                    <ArrowRight className="h-4 w-4" />
+                </p>
+                <h1 className="text-3xl md:text-4xl font-headline font-bold mb-4" style={{fontFamily: `var(--font-headline)`}}>{currentQuestion.title}</h1>
+                {currentQuestion.description && <p className="text-muted-foreground text-lg mb-8">{currentQuestion.description}</p>}
+                
+                <div className="min-h-[150px]">
+                    <QuestionComponent question={currentQuestion} onAnswer={handleAnswer} currentValue={getCurrentValue()} />
+                </div>
+
+                <div className="mt-8 flex items-center justify-between">
+                    <Button size="lg" onClick={handleNext}>
+                        {currentQuestionIndex === totalQuestions - 1 ? "Finalizar" : "OK"}
+                        <Check className="ml-2 h-5 w-5" />
+                    </Button>
+                    <span className="text-sm text-muted-foreground">Presiona <strong>Enter ↵</strong></span>
+                </div>
+            </div>
+        </main>
+
+        <footer className="absolute bottom-0 left-0 right-0 p-6 flex items-center justify-between z-10">
+            <Button variant="ghost" size="icon" onClick={handlePrevious} aria-label="Previous Question">
+                <ArrowLeft className="h-6 w-6" />
             </Button>
-            <span className="text-sm text-muted-foreground">Presiona <strong>Enter ↵</strong></span>
-          </div>
-        </div>
-      </main>
-
-      <footer className="absolute bottom-0 left-0 right-0 p-6 flex items-center justify-between">
-        <Button variant="ghost" size="icon" onClick={handlePrevious} aria-label="Previous Question">
-          <ArrowLeft className="h-6 w-6" />
-        </Button>
-        <div className="w-full max-w-xs">
-          <ProgressBar current={currentQuestionIndex} total={totalQuestions} />
-        </div>
-      </footer>
+            <div className="w-full max-w-xs">
+                <ProgressBar current={currentQuestionIndex} total={totalQuestions} />
+            </div>
+        </footer>
     </div>
   );
 }

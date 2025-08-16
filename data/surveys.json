@@ -118,5 +118,44 @@
     ],
     "uniqueResponse": true,
     "createdAt": "2025-08-16T21:29:21.395Z"
+  },
+  {
+    "id": "P-5aRCD0ojtKjql6uc2vU",
+    "shortId": "3rQWES7l",
+    "title": "Encuesta 3",
+    "description": "A new survey ready to be edited.",
+    "questions": [
+      {
+        "id": "q-PActG7NI",
+        "title": "test 4",
+        "description": "",
+        "type": "multiple-choice",
+        "required": false
+      },
+      {
+        "id": "q-xqHXHiM8",
+        "title": "test 6",
+        "description": "",
+        "type": "satisfaction-rating",
+        "required": false
+      },
+      {
+        "id": "q-DeVGgrQ2",
+        "title": "test 1",
+        "description": "",
+        "type": "star-rating",
+        "required": false
+      },
+      {
+        "id": "q-kJ5mwBI1",
+        "title": "test 7",
+        "description": "",
+        "type": "file-upload",
+        "required": false
+      }
+    ],
+    "uniqueResponse": true,
+    "createdAt": "2025-08-16T21:34:31.110Z",
+    "theme": "playful"
   }
 ]
