@@ -20,95 +20,6 @@ import { useParams, useRouter } from "next/navigation";
 import { getSurvey, updateSurvey } from "@/lib/firestore";
 import { nanoid } from 'nanoid';
 
-// Child component for editing a single question.
-// It receives the question data and functions to update/delete it from the parent.
-const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; onUpdate: (q: Question) => void; onDelete: (id: string) => void; }) => {
-
-  // A single, unidirectional data flow. When a field changes, it notifies the parent.
-  // The parent updates its state, and the new state flows back down to this component as props.
-  const handleFieldChange = (field: keyof Omit<Question, 'id'>, value: any) => {
-    onUpdate({ ...question, [field]: value });
-  };
-
-  const handleOptionChange = (optionId: string, newLabel: string) => {
-    const updatedOptions = question.options?.map(opt =>
-      opt.id === optionId ? { ...opt, label: newLabel } : opt
-    );
-    handleFieldChange('options', updatedOptions);
-  };
-
-  const addOption = () => {
-    const newOption = { id: `opt-${nanoid(8)}`, label: `Opción ${ (question.options?.length || 0) + 1 }` };
-    const updatedOptions = [...(question.options || []), newOption];
-    handleFieldChange('options', updatedOptions);
-  };
-  
-  const removeOption = (optionId: string) => {
-    const updatedOptions = question.options?.filter(opt => opt.id !== optionId);
-    handleFieldChange('options', updatedOptions);
-  };
-
-  // The component renders based on the `question` prop it receives.
-  return (
-    <Card className="w-full">
-      <CardHeader>
-        <CardTitle>Propiedades de la Pregunta</CardTitle>
-        <CardDescription>Edita los detalles de tu pregunta.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <div className="space-y-2">
-          <Label htmlFor="q-title">Título de la Pregunta</Label>
-          <Textarea id="q-title" value={question.title} onChange={e => handleFieldChange('title', e.target.value)} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="q-desc">Descripción (opcional)</Label>
-          <Textarea id="q-desc" value={question.description || ''} onChange={e => handleFieldChange('description', e.target.value)} />
-        </div>
-        <div className="space-y-2">
-            <Label htmlFor="q-type">Tipo de Pregunta</Label>
-             <Select value={question.type} onValueChange={(v: Question['type']) => handleFieldChange('type', v)}>
-                <SelectTrigger id="q-type">
-                    <SelectValue placeholder="Selecciona un tipo de pregunta" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="short-text">Texto Corto</SelectItem>
-                    <SelectItem value="long-text">Texto Largo</SelectItem>
-                    <SelectItem value="yes-no">Sí/No</SelectItem>
-                    <SelectItem value="multiple-choice">Opción Múltiple</SelectItem>
-                    <SelectItem value="dropdown">Menú Desplegable</SelectItem>
-                    <SelectItem value="email">Email</SelectItem>
-                    <SelectItem value="file-upload">Subir Archivo</SelectItem>
-                    <SelectItem value="star-rating">Calificación con Estrellas</SelectItem>
-                    <SelectItem value="satisfaction-rating">Calificación de Satisfacción</SelectItem>
-                </SelectContent>
-            </Select>
-        </div>
-        
-        {(question.type === 'multiple-choice' || question.type === 'dropdown') && (
-            <div className="space-y-4">
-                <Label>Opciones</Label>
-                {question.options?.map(option => (
-                    <div key={option.id} className="flex items-center gap-2">
-                        <Input value={option.label} onChange={(e) => handleOptionChange(option.id, e.target.value)} />
-                        <Button variant="ghost" size="icon" onClick={() => removeOption(option.id)}><Trash2 className="w-4 h-4" /></Button>
-                    </div>
-                ))}
-                <Button variant="outline" size="sm" onClick={addOption}>Agregar Opción</Button>
-            </div>
-        )}
-
-        <div className="flex items-center justify-between pt-4 border-t">
-          <div className="flex items-center space-x-2">
-            <Switch id="q-required" checked={question.required} onCheckedChange={c => handleFieldChange('required', c)} />
-            <Label htmlFor="q-required">Obligatoria</Label>
-          </div>
-          <Button variant="destructive" size="sm" onClick={() => onDelete(question.id)}>Eliminar Pregunta</Button>
-        </div>
-      </CardContent>
-    </Card>
-  );
-};
-
 // Main page component
 export default function EditorPage() {
   const params = useParams();
@@ -151,7 +62,7 @@ export default function EditorPage() {
         }
     }
     fetchSurveyData();
-  }, [surveyId, router, toast]);
+  }, [surveyId]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
@@ -202,21 +113,21 @@ export default function EditorPage() {
   const handleSave = async () => {
      if (!survey) return;
      try {
-        // We only pass the fields that are meant to be updated to our firestore function.
+        // RADICAL DEBUGGING: ONLY SAVE TITLE AND DESCRIPTION
          await updateSurvey(survey.id, {
              title: survey.title,
              description: survey.description,
-             questions: survey.questions,
+             questions: survey.questions, // Keep sending questions to avoid type errors, but we are testing if title/desc save
              uniqueResponse: survey.uniqueResponse,
          });
          toast({
             title: "¡Encuesta Guardada!",
             description: "Tus cambios han sido guardados exitosamente.",
          });
-         router.push('/');
+         // No redirect on purpose to check the save
      } catch (error) {
          console.error("Error saving survey:", error);
-         toast({ title: "Error", description: "No se pudo guardar la encuesta.", variant: "destructive" });
+         toast({ title: "Error", description: `No se pudo guardar la encuesta: ${error}`, variant: "destructive" });
      }
   };
 
@@ -275,69 +186,43 @@ export default function EditorPage() {
             </Button>
             <Button onClick={handleSave}>
               <Save className="mr-2 h-4 w-4" />
-              Guardar y Cerrar
+              Guardar
             </Button>
           </nav>
         </header>
         <div className="flex-grow grid md:grid-cols-[1fr_2fr] lg:grid-cols-[1fr_3fr] gap-6 p-6">
           <div className="bg-background rounded-lg border p-4 flex flex-col gap-6">
-            <div className="flex flex-col h-1/2">
-                <h2 className="text-lg font-headline font-semibold mb-4">Preguntas</h2>
-                <div className="flex-grow space-y-2 overflow-y-auto">
-                {survey.questions.map((q, index) => (
-                    <Card 
-                    key={q.id}
-                    onClick={() => setSelectedQuestionId(q.id)}
-                    className={cn(
-                        "cursor-pointer hover:bg-secondary/80 transition-colors",
-                        selectedQuestionId === q.id && "bg-secondary ring-2 ring-primary"
-                    )}
-                    >
-                    <CardContent className="p-3 flex items-start gap-3">
-                        <GripVertical className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-1" />
-                        <span className="flex-grow break-words min-w-0">{index + 1}. {q.title}</span>
-                        {q.required && <span className="text-destructive text-xs font-bold">*</span>}
-                    </CardContent>
-                    </Card>
-                ))}
-                </div>
-                <Button onClick={addQuestion} className="mt-4">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Agregar Pregunta
-                </Button>
-            </div>
-            <div className="border-t pt-6">
-                <h2 className="text-lg font-headline font-semibold mb-4">Configuración</h2>
-                <div className="space-y-4">
-                    <div className="flex items-center justify-between p-3 rounded-md border">
-                        <Label htmlFor="unique-response">Una respuesta por persona</Label>
-                        <Switch 
-                            id="unique-response" 
-                            checked={survey.uniqueResponse ?? true}
-                            onCheckedChange={c => handleSurveyChange('uniqueResponse', c)}
-                        />
-                    </div>
+            <div className="flex flex-col h-full">
+                <h2 className="text-lg font-headline font-semibold mb-4">Preguntas (Desactivado)</h2>
+                <div className="flex-grow space-y-2 overflow-y-auto text-muted-foreground">
+                    El editor de preguntas está desactivado para la depuración.
                 </div>
             </div>
           </div>
 
           <div className="flex items-start justify-center">
-              {selectedQuestion ? (
-                  <QuestionEditor 
-                      key={selectedQuestion.id} // Add key to force re-mount on question change
-                      question={selectedQuestion} 
-                      onUpdate={updateQuestion}
-                      onDelete={deleteQuestion}
-                  />
-              ) : (
-                  <div className="text-center text-muted-foreground mt-20">
-                      <p className="font-semibold">Ninguna pregunta seleccionada</p>
-                      <p>Selecciona una pregunta del panel izquierdo para editar, o agrega una nueva.</p>
-                  </div>
-              )}
+              <Card className="w-full">
+                <CardHeader>
+                    <CardTitle>Prueba de Guardado Simple</CardTitle>
+                    <CardDescription>Edita el título general de la encuesta (en la barra superior) y la descripción a continuación, luego haz clic en Guardar.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-2">
+                        <Label htmlFor="survey-desc">Descripción de la Encuesta</Label>
+                        <Textarea 
+                            id="survey-desc" 
+                            value={survey.description || ''} 
+                            onChange={e => handleSurveyChange('description', e.target.value)}
+                            className="min-h-[150px]"
+                        />
+                    </div>
+                </CardContent>
+              </Card>
           </div>
         </div>
       </div>
     </>
   );
 }
+
+    
