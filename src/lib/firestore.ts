@@ -60,6 +60,7 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
           createdAt: (data.createdAt as Timestamp).toDate().toISOString(),
         } as Survey;
     } else {
+        console.error(`Survey with id ${surveyId} not found.`);
         return null;
     }
 }
@@ -71,9 +72,13 @@ export async function getSurvey(surveyId: string): Promise<Survey | null> {
  * @returns A promise that resolves when the update is complete.
  */
 export async function updateSurvey(surveyId: string, surveyData: SurveyUpdateData): Promise<void> {
+    if (!surveyId) {
+        throw new Error("Invalid surveyId provided for update.");
+    }
     const surveyRef = doc(db, 'surveys', surveyId);
-    // Explicitly create the object to update, excluding fields that should not be changed,
-    // like `id` or `createdAt`. This prevents type mismatches with Firestore Timestamps.
+    
+    // Create a clean object with only the fields that should be updated.
+    // This prevents sending back fields like 'id' or 'createdAt' which can cause type issues with Firestore.
     const dataToUpdate: SurveyUpdateData = {
         title: surveyData.title,
         description: surveyData.description,

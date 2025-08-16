@@ -47,8 +47,11 @@ export default function DashboardPage() {
   const handleCreateNew = async () => {
     try {
       const newSurveyId = await createSurvey("Encuesta Sin Título");
-      toast({ title: "¡Encuesta Creada!", description: "Ahora puedes comenzar a editar tu nueva encuesta." });
-      router.push(`/editor/${newSurveyId}`);
+      toast({ title: "¡Encuesta Creada!", description: "Redirigiendo al editor..." });
+      // Brief delay to ensure Firestore operation completes before navigation
+      setTimeout(() => {
+        router.push(`/editor/${newSurveyId}`);
+      }, 500);
     } catch (error) {
       console.error("Error creating survey:", error);
       toast({ title: "Error", description: "No se pudo crear la encuesta.", variant: "destructive" });

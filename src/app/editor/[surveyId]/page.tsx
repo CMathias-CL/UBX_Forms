@@ -20,38 +20,35 @@ import { useParams, useRouter } from "next/navigation";
 import { getSurvey, updateSurvey } from "@/lib/firestore";
 import { nanoid } from 'nanoid';
 
+// Child component for editing a single question.
+// It receives the question data and functions to update/delete it from the parent.
 const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; onUpdate: (q: Question) => void; onDelete: (id: string) => void; }) => {
-  const [localQuestion, setLocalQuestion] = useState(question);
 
-  useEffect(() => {
-    setLocalQuestion(question);
-  }, [question]);
-
-  const handleFieldChange = (field: keyof Question, value: any) => {
-    const updatedQuestion = { ...localQuestion, [field]: value };
-    // DO NOT update local state directly. Let the parent handle it.
-    // This creates a unidirectional data flow and prevents race conditions.
-    onUpdate(updatedQuestion);
+  // A single, unidirectional data flow. When a field changes, it notifies the parent.
+  // The parent updates its state, and the new state flows back down to this component as props.
+  const handleFieldChange = (field: keyof Omit<Question, 'id'>, value: any) => {
+    onUpdate({ ...question, [field]: value });
   };
 
   const handleOptionChange = (optionId: string, newLabel: string) => {
-    const updatedOptions = localQuestion.options?.map(opt =>
+    const updatedOptions = question.options?.map(opt =>
       opt.id === optionId ? { ...opt, label: newLabel } : opt
     );
     handleFieldChange('options', updatedOptions);
   };
 
   const addOption = () => {
-    const newOption = { id: `opt-${nanoid(8)}`, label: `Opción ${ (localQuestion.options?.length || 0) + 1 }` };
-    const updatedOptions = [...(localQuestion.options || []), newOption];
+    const newOption = { id: `opt-${nanoid(8)}`, label: `Opción ${ (question.options?.length || 0) + 1 }` };
+    const updatedOptions = [...(question.options || []), newOption];
     handleFieldChange('options', updatedOptions);
   };
   
   const removeOption = (optionId: string) => {
-    const updatedOptions = localQuestion.options?.filter(opt => opt.id !== optionId);
+    const updatedOptions = question.options?.filter(opt => opt.id !== optionId);
     handleFieldChange('options', updatedOptions);
   };
 
+  // The component renders based on the `question` prop it receives.
   return (
     <Card className="w-full">
       <CardHeader>
@@ -61,15 +58,15 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
       <CardContent className="space-y-6">
         <div className="space-y-2">
           <Label htmlFor="q-title">Título de la Pregunta</Label>
-          <Textarea id="q-title" value={localQuestion.title} onChange={e => handleFieldChange('title', e.target.value)} />
+          <Textarea id="q-title" value={question.title} onChange={e => handleFieldChange('title', e.target.value)} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="q-desc">Descripción (opcional)</Label>
-          <Textarea id="q-desc" value={localQuestion.description || ''} onChange={e => handleFieldChange('description', e.target.value)} />
+          <Textarea id="q-desc" value={question.description || ''} onChange={e => handleFieldChange('description', e.target.value)} />
         </div>
         <div className="space-y-2">
             <Label htmlFor="q-type">Tipo de Pregunta</Label>
-             <Select value={localQuestion.type} onValueChange={v => handleFieldChange('type', v)}>
+             <Select value={question.type} onValueChange={(v: Question['type']) => handleFieldChange('type', v)}>
                 <SelectTrigger id="q-type">
                     <SelectValue placeholder="Selecciona un tipo de pregunta" />
                 </SelectTrigger>
@@ -87,10 +84,10 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
             </Select>
         </div>
         
-        {(localQuestion.type === 'multiple-choice' || localQuestion.type === 'dropdown') && (
+        {(question.type === 'multiple-choice' || question.type === 'dropdown') && (
             <div className="space-y-4">
                 <Label>Opciones</Label>
-                {localQuestion.options?.map(option => (
+                {question.options?.map(option => (
                     <div key={option.id} className="flex items-center gap-2">
                         <Input value={option.label} onChange={(e) => handleOptionChange(option.id, e.target.value)} />
                         <Button variant="ghost" size="icon" onClick={() => removeOption(option.id)}><Trash2 className="w-4 h-4" /></Button>
@@ -102,39 +99,45 @@ const QuestionEditor = ({ question, onUpdate, onDelete }: { question: Question; 
 
         <div className="flex items-center justify-between pt-4 border-t">
           <div className="flex items-center space-x-2">
-            <Switch id="q-required" checked={localQuestion.required} onCheckedChange={c => handleFieldChange('required', c)} />
+            <Switch id="q-required" checked={question.required} onCheckedChange={c => handleFieldChange('required', c)} />
             <Label htmlFor="q-required">Obligatoria</Label>
           </div>
-          <Button variant="destructive" size="sm" onClick={() => onDelete(localQuestion.id)}>Eliminar Pregunta</Button>
+          <Button variant="destructive" size="sm" onClick={() => onDelete(question.id)}>Eliminar Pregunta</Button>
         </div>
       </CardContent>
     </Card>
   );
 };
 
+// Main page component
 export default function EditorPage() {
   const params = useParams();
   const router = useRouter();
   const surveyId = params.surveyId as string;
   
+  // Single source of truth for the survey data
   const [survey, setSurvey] = useState<Survey | null>(null);
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [isShareOpen, setShareOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
+  // Effect to fetch survey data when the page loads or surveyId changes.
   useEffect(() => {
-    async function fetchSurveyData() {
-        if (!surveyId) return;
+    if (!surveyId) {
+        setLoading(false);
+        return;
+    };
+    
+    const fetchSurveyData = async () => {
         setLoading(true);
         try {
             const surveyData = await getSurvey(surveyId);
             if (surveyData) {
                 setSurvey(surveyData);
-                if (surveyData.questions.length > 0 && !selectedQuestionId) {
+                // If a question isn't selected, select the first one by default.
+                if (!selectedQuestionId && surveyData.questions.length > 0) {
                     setSelectedQuestionId(surveyData.questions[0].id);
-                } else if (surveyData.questions.length === 0) {
-                    setSelectedQuestionId(null);
                 }
             } else {
                 toast({ title: "Error", description: "Encuesta no encontrada.", variant: "destructive" });
@@ -148,7 +151,7 @@ export default function EditorPage() {
         }
     }
     fetchSurveyData();
-  }, [surveyId]);
+  }, [surveyId, router, toast]);
 
 
   const updateQuestion = (updatedQuestion: Question) => {
@@ -182,7 +185,7 @@ export default function EditorPage() {
         if (!prev) return null;
         const newQuestions = prev.questions.filter(q => q.id !== id);
         if (selectedQuestionId === id) {
-            setSelectedQuestionId(newQuestions[0]?.id || null);
+            setSelectedQuestionId(newQuestions.length > 0 ? newQuestions[0].id : null);
         }
         return { ...prev, questions: newQuestions };
     });
@@ -199,6 +202,7 @@ export default function EditorPage() {
   const handleSave = async () => {
      if (!survey) return;
      try {
+        // We only pass the fields that are meant to be updated to our firestore function.
          await updateSurvey(survey.id, {
              title: survey.title,
              description: survey.description,
@@ -228,6 +232,7 @@ export default function EditorPage() {
        return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-background text-center p-4">
             <h1 className="text-2xl font-bold mb-4">Encuesta no encontrada</h1>
+             <Button onClick={() => router.push('/')}>Volver al Panel</Button>
         </div>
     );
   }
@@ -319,6 +324,7 @@ export default function EditorPage() {
           <div className="flex items-start justify-center">
               {selectedQuestion ? (
                   <QuestionEditor 
+                      key={selectedQuestion.id} // Add key to force re-mount on question change
                       question={selectedQuestion} 
                       onUpdate={updateQuestion}
                       onDelete={deleteQuestion}
