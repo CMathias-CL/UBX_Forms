@@ -36,5 +36,14 @@
     ],
     "uniqueResponse": true,
     "createdAt": "2025-08-16T20:51:40.921Z"
+  },
+  {
+    "id": "ha3Cfc0oHaPBqBlxD1Qrr",
+    "shortId": "PFAylbQB",
+    "title": "Encuesta Sin Título",
+    "description": "A new survey ready to be edited.",
+    "questions": [],
+    "uniqueResponse": true,
+    "createdAt": "2025-08-16T21:20:08.082Z"
   }
 ]
